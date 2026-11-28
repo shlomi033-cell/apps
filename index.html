@@ -64,6 +64,8 @@ const APPS = [
  {id:'GeminiTracker', name:'Gemini Tracker', icon:'geminitracker', desc:'מעקב אחרי ניצול המכסה ב-Gemini.'},
  {id:'MemoryUsage', name:'Memory Usage', icon:'memoryusage', desc:'מציג את ניצול הזיכרון (RAM) ליד השעון.'},
  {id:'video-ai', name:'video-ai', icon:'video-ai', desc:'יצירת סרטוני AI בעברית עם Gemini, Veo ו-Flow.'},
+ {id:'HakolKatuv-Chrome', name:'הקול כתוב – תוסף לכרום', icon:'hakolkatuv', file:'HakolKatuv-Chrome.zip', label:'הורד תוסף לכרום', desc:'תמלול הודעות קוליות ב-WhatsApp Web, על המחשב עצמו. הוראות ההתקנה בתוך הקובץ (INSTALL.txt).'},
+ {id:'Bell', name:'Bell', icon:'bell', android:true, desc:'מערכת צלצולים לבית הספר: אפליקציית אנדרואיד למכשיר שמחובר למגבר.', phone:'https://github.com/shlomi033-cell/apps/releases/download/Bell-latest/Bell.apk'},
 ];
 const REPO = 'shlomi033-cell/apps';
 const dl = (tag, f) => `https://github.com/${REPO}/releases/download/${tag}/${f}`;
@@ -75,9 +77,10 @@ function render(rel) { // rel: Map tag -> release, or null when the API is unrea
   if (a.link) { pc = `<a class="btn" href="${a.link}">הורד למחשב</a>`; ver = a.ver || ''; }
   else {
    const tag = a.id + '-latest', r = rel && rel.get(tag);
-   const exe = r && r.assets.find(x => /\.exe$/i.test(x.name));
-   if (rel && !exe) pc = `<span class="btn off">בקרוב</span>`;
-   else pc = `<a class="btn" href="${dl(tag, exe ? exe.name : a.id + '-Setup.exe')}">הורד למחשב</a>`;
+   const exe = r && r.assets.find(x => a.file ? x.name === a.file : /\.exe$/i.test(x.name)); // a.file: anything that isn't a Setup.exe (e.g. a zip)
+   if (a.android) pc = rel && !(r && r.assets.some(x => /\.apk$/i.test(x.name))) ? `<span class="btn off">בקרוב</span>` : ''; // APK only
+   else if (rel && !exe) pc = `<span class="btn off">בקרוב</span>`;
+   else pc = `<a class="btn" href="${dl(tag, exe ? exe.name : a.file || a.id + '-Setup.exe')}">${a.label || 'הורד למחשב'}</a>`;
    if (r) {
     const d = new Date(Math.max(...r.assets.map(x => Date.parse(x.updated_at))));
     ver = `גרסה ${r.name.split(' ').pop()} · ${d.toLocaleDateString('he-IL')}`;
@@ -85,7 +88,7 @@ function render(rel) { // rel: Map tag -> release, or null when the API is unrea
     if (apk) a.phone = dl(tag, apk.name);
    }
   }
-  const ph = a.phone ? `<a class="btn ph" href="${a.phone}">אפליקציה לטלפון</a>` : '';
+  const ph = a.phone && !(a.android && pc) ? `<a class="btn ph" href="${a.phone}">${a.android ? 'הורד לאנדרואיד (APK)' : 'אפליקציה לטלפון'}</a>` : '';
   return `<li class="card"><div class="top">${icon}<div><h2>${a.name}</h2><div class="ver">${ver}</div></div></div>
    <p class="desc">${a.desc}</p><div class="btns">${pc}${ph}</div></li>`;
  }).join('');

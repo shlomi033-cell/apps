@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>הקלטת קול הכהן</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;max-width:760px;padding:18px;font:18px/1.6 Assistant,Arial,sans-serif;color:#0b2347;background:#fffefa}h1{color:#123c78;margin:0}li{padding:14px 0;border-bottom:1px solid #d5dbe6}ol{padding-inline-start:26px}button{font:700 17px Arial;min-height:46px;padding:0 18px;border:0;border-radius:10px;background:#123c78;color:#fff;margin-inline-end:8px;cursor:pointer}button.on{background:#ad1f2d}button:focus-visible{outline:3px solid #ffb300}button:disabled{opacity:.4}audio{height:40px;vertical-align:middle;max-width:100%}.bar{position:sticky;top:0;background:#fffefa;padding:10px 0;border-bottom:3px solid #ffd77a;z-index:1}</style></head><body>
+<h1>הקלטת קול הכהן</h1><p>קראו לאט ובקול עמוק. אפשר להקליט רק חלק מהקטעים. ההקלטות נשמרות בדפדפן הזה בלבד, עד שמורידים אותן.</p>
+<div class="bar"><button id="save" disabled>הורדת קובץ ההקלטות</button><span id="n" role="status"></span></div><ol id="l"></ol>
+<script src="journeys.js?v=4"></script><script>
+{
+const L = JOURNEYS.flatMap(j => [['intro-' + j.id, 'שלום! ' + j.title], ...j.st.map((s, i) => [j.id + '-' + i, s.t])]); L.push(['end', 'כל הכבוד! השלמת את המסע!']);
+const done = {}; let rec = null, db; const $ = (s) => document.querySelector(s), n = () => { const k = Object.keys(done).length; $('#n').textContent = `${k} מתוך ${L.length} הוקלטו`; $('#save').disabled = !k; };
+const store = (m) => db && db.transaction('r', m).objectStore('r');
+L.forEach(([id, t]) => { const li = document.createElement('li'), p = document.createElement('div'), b = document.createElement('button'), a = document.createElement('audio'); a.controls = true; a.hidden = true; p.textContent = t; b.textContent = 'הקלטה'; li.append(p, b, a); $('#l').append(li);
+  const show = (blob) => { done[id] = blob; a.src = URL.createObjectURL(blob); a.hidden = false; b.textContent = 'הקלטה מחדש'; n(); }; li.show = show; li.id = 'r-' + id;
+  b.onclick = async () => { if (rec) { if (rec.b === b) rec.stop(); return; } try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }), m = new MediaRecorder(s), c = []; rec = m; m.b = b; m.ondataavailable = e => c.push(e.data); m.onstop = () => { s.getTracks().forEach(x => x.stop()); rec = null; b.className = ''; const o = new Blob(c, { type: m.mimeType }); show(o); store('readwrite')?.put(o, id); }; m.start(); b.className = 'on'; b.textContent = 'עצירה'; } catch { $('#n').textContent = 'אין גישה למיקרופון. אשרו אותה בדפדפן ונסו שוב.'; } }; });
+const q = indexedDB.open('kol-kohen', 1); q.onupgradeneeded = () => q.result.createObjectStore('r'); q.onsuccess = () => { db = q.result; const c = store('readonly').openCursor(); c.onsuccess = () => { const x = c.result; if (x) { document.getElementById('r-' + x.key)?.show(x.value); x.continue(); } }; };
+$('#save').onclick = async () => { const o = {}; for (const k in done) o[k] = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(done[k]); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'kol-kohen.json'; a.click(); }; n();
+}
+</script></body></html>

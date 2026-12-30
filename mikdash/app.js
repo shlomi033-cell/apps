@@ -138,7 +138,7 @@ function tick(now) {
 }
 window.__t = { enter: (id) => enter(PLACES.find(p => p[0] === id)), demo: (id, i) => { const d = DEMOS.find(q => q.id === id); cur !== d.w && enter(PLACES.find(p => p[0] === d.place)); if (!demo || demo.d !== d) startDemo(d); step(i, 1); }, W, state: () => ({ x: pos.x, z: pos.z, feet, info: R.info.render }), time: setTime, look: (y, p) => { yaw = y; pitch = p; }, put: (x, z, f) => { pos.x = x; pos.z = z; feet = f; } };
 window.Game?.init({ W, calm, open: open_, close: close_, enter: (id) => enter(PLACES.find(p => p[0] === id)), home, go: goTo, lamps: (n) => cur && lampState(n), dirty: () => dirtyShadow = 1,
-  pos: () => ({ x: pos.x, z: pos.z, y: feet + 3.3, yaw }), cam: () => cam, speed: () => vel.length(), put: (x, z) => { if (!W.t.blocked(x, z, feet)) { pos.x = x; pos.z = z; } }, where: () => [+pos.x.toFixed(1), +pos.z.toFixed(1), +feet.toFixed(1), +yaw.toFixed(2)], lookAt: (x, z) => { yaw = Math.atan2(pos.x - x, pos.z - z); pitch = -.06; },
-  ark: (v) => { arkOn = v; W.t.ark.visible = v; W.t.arkBox[3] = v ? 7.8 : 6.13; }, party: () => { startDemo(DEMOS.find(d => d.id === 'mayim')); step(3, 1); }, stopParty: stopDemo });
+  pos: () => ({ x: pos.x, z: pos.z, y: feet + 3.3, yaw }), cam: () => cam, speed: () => vel.length(), put: (x, z) => { if (!W[cur].blocked(x, z, feet)) { pos.x = x; pos.z = z; } }, where: () => [+pos.x.toFixed(1), +pos.z.toFixed(1), +feet.toFixed(1), +yaw.toFixed(2)], lookAt: (x, z) => { yaw = Math.atan2(pos.x - x, pos.z - z); pitch = -.06; },
+  ark: (v) => { arkOn = v; W.t.ark.visible = v; W.t.arkBox[3] = v ? 7.8 : 6.13; }, party: (id, i) => { startDemo(DEMOS.find(d => d.id === id)); step(i, 1); }, stopParty: stopDemo });
 setTimeout(boot, 30);
 }

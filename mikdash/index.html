@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>המקדש והמשכן</title>
-<meta name="claude:search" content="סיור תלת־ממדי בגוף ראשון בבית המקדש השני ובמשכן, בעברית. בוחרים מקדש או משכן, נכנסים לעזרות, להיכל ולקודש הקודשים, לוחצים על כל כלי לקבלת הסבר, מידות, מחלוקות ומקורות, וצופים בכהן המדגים את העבודה. יש גם משחק לילדים: מסע של עשר תחנות עם חידות, נקודות ותעודה. 3D walkthrough of the Second Temple and the Tabernacle.">
+<meta name="claude:search" content="סיור תלת־ממדי בגוף ראשון בבית המקדש השני ובמשכן, בעברית. בוחרים מקדש או משכן, נכנסים לעזרות, להיכל ולקודש הקודשים, לוחצים על כל כלי לקבלת הסבר, מידות, מחלוקות ומקורות, וצופים בכהן המדגים את העבודה. יש גם משחק לילדים: מסעות במקדש, במשכן ובחגים, עם חידות, משימות, נקודות ותעודה להדפסה. 3D walkthrough of the Second Temple and the Tabernacle.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap">
 <style>
@@ -96,6 +96,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 #sheet label{font-weight:700;font-size:19px}#sheet input{display:block;width:100%;font:700 20px Assistant,sans-serif;padding:11px 14px;border:2px solid var(--tch);border-radius:12px;margin:5px 0;color:var(--deep);background:#fff}#gerr{color:var(--shani);font-weight:700}
 .harp{display:flex;gap:7px;height:130px;margin:10px 0}.harp button{flex:1;background:linear-gradient(90deg,#0000 42%,#b8862b 42% 58%,#0000 58%),#f3e3b8;border-radius:10px;min-height:0;height:100%;touch-action:manipulation}.harp button:nth-child(n+4){height:86%}.harp button:nth-child(n+6){height:72%}.harp button:active{background-color:var(--gold)}
 .cert{border:5px double var(--gold);border-radius:14px;padding:14px;text-align:center;background:#fffaf0;margin:10px 0}.cert b{display:block;font:900 38px/1.1 "Frank Ruhl Libre",serif;color:var(--tch)}.cert em{font:700 24px "Frank Ruhl Libre",serif;color:var(--shani)}
+.ans.two{grid-template-columns:repeat(3,minmax(0,1fr))}.ans.two button{font-size:18px;min-height:50px}.ans .okk:disabled{opacity:1;text-decoration:none;background:var(--tch);color:#fff}
+.loaf{display:flex;gap:16px;height:210px;margin-top:10px}.loaf button{flex:1;display:flex;flex-direction:column-reverse;gap:5px;padding:10px;background:#fff3cf;border:3px solid var(--gold);border-bottom:12px solid #d9a32e;border-radius:12px;height:100%}.loaf i{height:24px;border-radius:5px;background:#c98d48;border:solid #a86c2c;border-width:0 9px}
+#print{display:none}@media print{@page{size:A4 landscape;margin:0}html,body{height:auto;background:#fff;overflow:visible}body>*{display:none!important}body>#print{display:block!important}#print div{height:200mm;margin:5mm;border:5mm double #c9962b;padding:12mm;text-align:center;color:#0b2347;display:flex;flex-direction:column;justify-content:space-between;-webkit-print-color-adjust:exact;print-color-adjust:exact}#print span{font-size:20pt}#print h1{font-size:62pt;color:#123c78}#print p{font-size:21pt;margin:0}#print em{font:700 26pt "Frank Ruhl Libre",serif;color:#ad1f2d}#print blockquote{font:700 24pt "Frank Ruhl Libre",serif;margin:0}#print footer{display:flex;justify-content:space-between}#print footer span{font-size:15pt}}
 .conf{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-20px;width:10px;height:16px;animation:fall 2s ease-in forwards}@keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
 </style>
 </head>
@@ -120,11 +123,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
     <div id="gside"><button id="grun" aria-pressed="false">לרוץ</button><button id="gview">לראות אותי</button><button id="gtake">קחו אותי לשם</button><button id="gmute" aria-pressed="true">צליל פועל</button></div><button id="gpress" hidden>לפתוח את הקופסה</button><div id="gtoast" role="status" hidden></div></div>
 </div>
 <div id="cine"><b id="gtitle"></b><button id="gskip" hidden>דילוג</button></div>
+<div id="print"></div>
 <section id="sheet" hidden aria-live="polite"></section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-<script src="content.js?v=3"></script>
-<script src="world.js?v=3"></script>
-<script src="game.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="content.js?v=4"></script>
+<script src="world.js?v=4"></script>
+<script src="journeys.js?v=4"></script>
+<script src="game.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

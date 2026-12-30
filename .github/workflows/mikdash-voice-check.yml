@@ -1,0 +1,34 @@
+name: mikdash voice check
+on:
+  workflow_dispatch:
+  workflow_run: { workflows: [mikdash voice], types: [completed] }
+permissions: {}
+concurrency: mikdash-voice-check
+jobs:
+  listen: # הקוד החיצוני רץ כאן, בלי הרשאת כתיבה למאגר
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install faster-whisper==1.1.1 requests
+      - run: mkdir -p out && node mikdash/voice/texts.mjs > out/texts.json && python mikdash/voice/check.py out/texts.json mikdash/voice out
+      - uses: actions/upload-artifact@v4
+        with: { name: check, path: out, if-no-files-found: error }
+  save:
+    needs: listen
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/download-artifact@v4
+        with: { name: check, path: mikdash/voice }
+      - run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add mikdash/voice/check.json mikdash/voice/texts.json; git diff --cached --quiet && exit 0
+          git commit -m "mikdash: voice check"; git pull --rebase origin main; git push

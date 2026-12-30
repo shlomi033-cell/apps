@@ -16,6 +16,25 @@ fix = json.load(open(HERE / 'fix.json', encoding='utf-8'))  # [ביטוי בטק
 was = json.load(open(old / 'ipa.json', encoding='utf-8')) if (old / 'ipa.json').exists() else {}
 ipa, n, total = {}, 0, 0
 
+WORDS = {tuple(k.split()): v.split() for k, v in json.load(open(HERE / 'words.json', encoding='utf-8')).items()}  # [מילה או צירוף] ← הגייה קבועה
+def words(t, p):  # מילון ההגייה: מחליף מילה שלמה, והצירוף הארוך קודם
+    p = re.sub(r'</?he>', '', p).strip(); T, P = [re.sub('[^א-ת]', '', w) for w in t.split()], p.split()
+    if len(T) != len(P): print('NOT ALIGNED', t); return p
+    core = [re.match(r'^([^\w]*)(.*?)([^\w]*)$', q).groups() for q in P]
+    for n, w in enumerate(T):  # ו החיבור לפני ב, ו, מ, פ או שווא נקראת u
+        q = core[n][1]
+        if w[:1] == 'ו' and q.startswith('ve'):
+            if w[1:2] in 'במפ': q = 'u' + {'b': 'v', 'p': 'f'}.get(q[2], q[2]) + q[3:]
+            elif re.match(r've(ts|t(?!s)|[^aeiouˈt])[^aeiouˈ]', q): q = 'u' + q[2:]
+            core[n] = (core[n][0], q, core[n][2])
+    n = 0
+    while n < len(T):
+        for L in (3, 2, 1):
+            v = WORDS.get(tuple(T[n:n + L]))
+            if v: core[n:n + L] = [(a, q, c) for (a, _, c), q in zip(core[n:n + L], v)]; n += L - 1; break
+        n += 1
+    return ' '.join(a + q + c for a, q, c in core)
+
 def cut(p, m=115):  # המודל מאיץ קטעים ארוכים, לכן קוראים משפט אחר משפט. '|' מסמן נשימה
     p, o = re.sub(r'</?he>', '', p).strip(), []
     for s in re.split(r'(?<=[.!?])\s+', p):
@@ -28,7 +47,7 @@ for k, t in texts.items():
     p = g2p.phonemize(t, 'he')
     for rx, a, b in fix:
         if re.search(rx, t): p = re.sub(a, b, p)
-    ipa[k] = p = cut(p)
+    ipa[k] = p = cut(words(t, p))
     if was.get(k) == p and (old / 'f' / f'{k}.mp3').exists(): continue
     bits = []
     for q in p.split(' | '):

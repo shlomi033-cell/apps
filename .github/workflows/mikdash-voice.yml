@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['mikdash/voice.js', 'mikdash/content.js', 'mikdash/journeys.js', 'mikdash/voice/record.py', 'mikdash/voice/texts.mjs', 'mikdash/voice/fix.json']
+    paths: ['mikdash/voice.js', 'mikdash/content.js', 'mikdash/journeys.js', 'mikdash/voice/record.py', 'mikdash/voice/texts.mjs', 'mikdash/voice/fix.json', 'mikdash/voice/words.json']
 permissions: {}
 concurrency: mikdash-voice
 jobs:

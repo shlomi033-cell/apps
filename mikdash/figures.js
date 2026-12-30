@@ -1,5 +1,5 @@
 // אש ודמויות. נטען אחרי world.js ומשתמש ב-M, tex, rnd ו-World שלו.
-const FX = { t: { value: 0 } };
+const FX = { t: { value: 0 }, lin: { value: 0 } };
 
 /* ---------- אש: רעש זורם בשיידר, תמיד פונה למצלמה ---------- */
 let fireMat, fireGeo, sparkMat;
@@ -8,18 +8,18 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 float fb(vec2 p){return vn(p)*.55+vn(p*2.1+7.3)*.3+vn(p*4.3+1.7)*.15;}`;
 function flame(world, x, y, z, s, tag) {
   fireGeo ||= new T3.PlaneGeometry(1, 1);
-  fireMat ||= new T3.ShaderMaterial({ uniforms: { uT: FX.t }, transparent: true, depthWrite: false, side: 2, blending: T3.CustomBlending, blendSrc: T3.OneFactor, blendDst: T3.OneMinusSrcAlphaFactor,
+  fireMat ||= new T3.ShaderMaterial({ uniforms: { uT: FX.t, uS: FX.lin }, transparent: true, depthWrite: false, side: 2, blending: T3.CustomBlending, blendSrc: T3.OneFactor, blendDst: T3.OneMinusSrcAlphaFactor,
     vertexShader: `varying vec2 q;varying float sd;void main(){q=vec2(position.x*3.4,position.y*2.1+.3);vec3 c=(modelMatrix*vec4(0,0,0,1)).xyz;sd=length(modelMatrix[2].xyz);
       vec3 r=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]));vec3 cu=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);vec3 u=normalize(mix(vec3(0,1,0),cu,.3));
       gl_Position=projectionMatrix*viewMatrix*vec4(c+r*q.x*length(modelMatrix[0].xyz)+u*q.y*length(modelMatrix[1].xyz),1.);q.y+=.42;}`,
-    fragmentShader: `uniform float uT;varying vec2 q;varying float sd;${NOISE}
+    fragmentShader: `uniform float uT,uS;varying vec2 q;varying float sd;${NOISE}
       void main(){float t=uT*1.15+sd*13.,v=q.y;float n=fb(vec2(q.x*1.9+sd*7.,v*1.7-t*1.7)),n2=fb(vec2(q.x*4.2-sd*3.,v*3.1-t*2.7));float V=max(v,0.);
       float x=q.x+(n-.5)*1.15*pow(V,.85)+.09*sin(t*2.1+v*3.4)*V;float w=.5*sqrt(clamp(V*5.,0.,1.))*pow(max(0.,1.-V/1.32),.8);
       float d=abs(x)/max(w,.002);float e=1.-d+(n2-.5)*1.5*smoothstep(.12,1.,V)-V*.16;float a=smoothstep(0.,.42,e)*step(0.,v);
       float k=clamp(e*1.15-V*.34+.12,0.,1.4);vec3 c=mix(vec3(.78,.09,.01),vec3(1.,.38,.03),smoothstep(.02,.34,k));c=mix(c,vec3(1.,.76,.2),smoothstep(.3,.66,k));c=mix(c,vec3(1.,.97,.78),smoothstep(.62,1.05,k));
       c=mix(c,vec3(.25,.35,.95),(1.-smoothstep(.02,.13,v))*.45);
       vec2 g=vec2(q.x*.8,(v-.42)*.85);float edge=smoothstep(1.7,1.,abs(q.x))*smoothstep(-.33,.05,v)*smoothstep(1.75,1.1,v);float gl=exp(-dot(g,g)*4.2)*.34*edge*(.86+.14*n);
-      gl_FragColor=vec4(c*a+vec3(1.,.46,.12)*gl,a*.82);}` });
+      c=mix(c,pow(c,vec3(2.2))*2.6,uS);vec3 hg=mix(vec3(1.,.46,.12),vec3(1.1,.24,.03),uS);gl_FragColor=vec4(c*a+hg*gl,a*.82);}` });
   const f = new T3.Mesh(fireGeo, fireMat); f.position.set(x, y + s * .42, z); f.userData = { s, ph: rnd() * 9, y, tag }; f.scale.set(s * .62, s, 1 + rnd() * 5); f.renderOrder = 2; world.g.add(f); world.flames.push(f); return f;
 }
 function sparks(w, x, y, z, r, h, n) { // גיצים עולים
@@ -95,8 +95,10 @@ function kohen(garb = 'k', robe = 0, o = {}) { // robe: איש ישראל. o.lo:
       for (let i = 0; i < 4; i++) { const z = .038 - i * .026, L = [.1, .115, .108, .085][i]; w.geo('skin', new T3.CapsuleGeometry(.0155, L * .5, 4, 8), 0, -.62 - L * .25, z); w.geo('skin', new T3.CapsuleGeometry(.0135, L * .45, 4, 8), -s * .014, -.625 - L * .85, z, 0, 0, -s * .32); } w.geo('skin', new T3.CapsuleGeometry(.017, .075, 4, 8), -s * .012, -.565, .068, 0, -.62); }), e); return a; });
   const legs = [-1, 1].map(s => { const l = new T3.Group(); l.position.set(s * .15, .95, 0); body.add(l); put(part('leg', w => { w.geo('skin', new T3.CylinderGeometry(.075, .05, .8, 12), 0, -.45, 0); w.geo('skin', new T3.SphereGeometry(1, 14, 10), 0, -.885, .07, 0, 0, 0, .062, .052, .15); w.geo('skin', new T3.SphereGeometry(.052, 10, 8), 0, -.88, -.04); for (let i = 0; i < 5; i++) w.geo('skin', new T3.SphereGeometry(.018, 8, 6), -.045 + i * .022, -.905, .2 - Math.abs(i - 1.5) * .008); }), l); return l; });
   // בגדי זהב: מעיל תכלת, אפוד, חושן וציץ. סדר הילדים קבוע, המשחק מלביש לפיו
-  const gold = new T3.Group(); body.add(gold); if (!lo && !kid) { const add = (m, ge, x, y, z) => { const c = new T3.Mesh(ge, m); c.position.set(x, y, z); c.castShadow = true; gold.add(c); return c; }, GG = PARTS.gold ||= { meil: robeGeo([[.475, .55], [.43, 1.1], [.355, 1.75], [.385, 2.2], [.37, 2.5], [.29, 2.66], [.16, 2.75]], 72, 30, .07, .8), ef: robeGeo([[.46, .9], [.425, 1.3], [.375, 1.8]], 60, 10, .05, .82), bell: new T3.SphereGeometry(.045, 10, 8), belt: new T3.CylinderGeometry(.395, .39, .16, 36), pl: new T3.BoxGeometry(.42, .42, .05), gem: new T3.SphereGeometry(.05, 12, 8).scale(.85, .62, .42), sh: new T3.SphereGeometry(.07, 14, 10), tz: new T3.TorusGeometry(.228, .02, 6, 30, PI) };
-    const dbl = (m) => M['d_' + m.uuid] ||= Object.assign(m.clone(), { side: 2 }); add(dbl(M.blue), GG.meil, 0, 0, 0); for (let i = 0; i < 18; i++) { const a = i / 18 * 2 * PI; add(i % 2 ? M.gold : M.purple, GG.bell, Math.sin(a) * .475, .51, Math.cos(a) * .38); } add(M.mas, GG.ef, 0, 0, 0); add(M.sash, GG.belt, 0, 1.86, 0).scale.z = .82; add(M.plate, GG.pl, 0, 2.2, .335); for (let i = 0; i < 12; i++) add(M['gem' + i], GG.gem, .12 - (i % 3) * .12, 2.35 - (i / 3 | 0) * .1, .37); for (const s of [-1, 1]) add(M.gem10, GG.sh, s * .25, 2.63, .08); const t = add(M.gold, GG.tz, 0, 3.135, 0); t.rotation.set(PI / 2, 0, 0); t.scale.z = 2.4; }
+  const gold = new T3.Group(); body.add(gold); if (!lo && !kid) { const add = (m, ge, x, y, z) => { const c = new T3.Mesh(ge, m); c.position.set(x, y, z); c.castShadow = true; gold.add(c); return c; }, GG = PARTS.gold ||= { meil: robeGeo([[.475, .55], [.43, 1.1], [.355, 1.75], [.385, 2.2], [.37, 2.5], [.29, 2.66], [.16, 2.75]], 72, 30, .07, .8), ef: robeGeo([[.46, .9], [.425, 1.3], [.375, 1.8]], 60, 10, .05, .82), bell: new T3.SphereGeometry(.045, 10, 8), belt: new T3.CylinderGeometry(.395, .39, .16, 36), pl: new T3.BoxGeometry(.47, .47, .04), set: new T3.BoxGeometry(.105, .082, .03), gem: new T3.SphereGeometry(.05, 12, 8).scale(.85, .62, .42), sh: new T3.SphereGeometry(.07, 14, 10), tz: new T3.TorusGeometry(.228, .02, 6, 30, PI) };
+    GG.ef.index.array.fill && !GG.cut && (() => { const I = [...GG.ef.index.array], P = GG.ef.attributes.position, o = []; for (let i = 0; i < I.length; i += 3) { const a = [0, 1, 2].map(k => Math.atan2(P.getZ(I[i + k]), P.getX(I[i + k]))); if (!a.every(v => Math.abs(v - PI / 2) < .62)) o.push(I[i], I[i + 1], I[i + 2]); } GG.ef.setIndex(o); GG.cut = 1; })(); // האפוד: סינר מאחור, פתוח מלפנים
+    const dbl = (m) => M['d_' + m.uuid] ||= Object.assign(m.clone(), { side: 2 }); add(dbl(M.blue), GG.meil, 0, 0, 0); for (let i = 0; i < 18; i++) { const a = i / 18 * 2 * PI; add(i % 2 ? M.gold : M.purple, GG.bell, Math.sin(a) * .475, .51, Math.cos(a) * .38); } add(M.mas, GG.ef, 0, 0, 0); add(M.sash, GG.belt, 0, 1.86, 0).scale.z = .82; const ch = add(M.choshen ||= new T3.MeshStandardMaterial({ map: M.sash.map, roughness: .7 }), GG.pl, 0, 2.2, .345), sub = (p, m, ge, x, y, z) => { const c = new T3.Mesh(ge, m); c.position.set(x, y, z); p.add(c); return c; }; for (const s of [-1, 1]) { const L = new T3.Vector3(s * .06, .3, -.24), c = sub(ch, M.gold, new T3.CylinderGeometry(.011, .011, L.length(), 6), s * .235, .37, -.1); c.quaternion.setFromUnitVectors(new T3.Vector3(0, 1, 0), L.normalize()); sub(ch, M.gold, new T3.TorusGeometry(.024, .008, 6, 12), s * .22, .22, .03); sub(ch, M.blue, new T3.BoxGeometry(.05, .02, .02), s * .235, -.225, .02); }
+    for (let i = 0; i < 12; i++) sub(add(M['gem' + i], GG.gem, .14 - (i % 3) * .14, 2.365 - (i / 3 | 0) * .112, .38), M.gold, GG.set, 0, 0, -.018); for (const s of [-1, 1]) add(M.gem10, GG.sh, s * .25, 2.63, .08); const t = add(M.gold, GG.tz, 0, 3.135, 0); t.rotation.set(PI / 2, 0, 0); t.scale.z = 2.4; }
   const hold = new T3.Group(); hold.position.set(0, 2.02, .86); body.add(hold); g.userData = { body, arms, elbows, legs, neck, head, lids, mouth, ends, gold, hold, wm: lo ? null : wm.userData.u, held: '', pose: 'down', seed: id * 1.73, ph: 0, sp: 0 }; setGarb(g, garb); setPose(g, 'down', 1); if (kid) g.scale.setScalar(.76); if (!lo) LIVE.add(g); return g;
 }
 const child = (girl) => kohen('k', M.robe1, { kid: girl ? 'girl' : 'boy' });
@@ -112,4 +114,15 @@ function live(t, dt, calm) {
     if (u.ends) { u.ends.rotation.x = -.05 - .1 * A * Math.abs(sn) + Math.sin(t * 1.7 + s) * .02; u.ends.rotation.z = Math.sin(t * 1.3 + s) * .03 + sn * .12 * A; }
     u.body.scale.z = 1 + Math.sin(t * 1.7 + s) * .012; u.neck.rotation.y = Math.sin(t * .43 + s) * .16 * (1 - A); u.neck.rotation.x = Math.sin(t * .61 + s * 2) * .04; const b = (t + s) % 4.3, c = b < .2 ? Math.sin(b / .2 * PI) : 0; for (const l of u.lids) l.rotation.x = -.3 + c * .85; if (u.mouth) u.mouth.scale.y = u.talk ? .003 + .013 * Math.abs(Math.sin(t * 13) * Math.sin(t * 5.3 + 1)) : .001;
   }
+}
+
+// הגוף של המטייל עצמו: שתי ידיים, חלוק ורגליים כשמסתכלים למטה, וצל
+function selfRig() {
+  const b = kohen('k', M.robe1), u = b.userData, ghost = new T3.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); for (const p of [u.neck, ...u.arms]) p.traverse(o => { if (o.isMesh) o.material = ghost; });
+  u.body.children[0].geometry = robeGeo([[.45, .3], [.4, .8], [.3, 1.4], [.24, 1.85], [.2, 2.3], [.05, 2.45]], 60, 26, .1); u.body.children[1].visible = u.body.children[2].visible = false; for (const l of u.legs) l.position.z = .24; // במבט מלמעלה רואים את הבגד ואת הרגליים צועדות
+  const cloth = M.clothR1, arms = [-1, 1].map(s => { const g = new T3.Group(), r = new T3.Group(); r.rotation.set(PI / 2, 0, PI, 'ZXY'); r.rotation.set(PI / 2, PI, 0, 'XYZ'); g.add(r); for (const [m, ge] of PARTS['arm2h' + -s]) { const q = new T3.Mesh(ge, m === 'cloth' ? cloth : M.skin2); q.name = m; r.add(q); } return g; });
+  const R = { b, arms, t0: 0, reach(side = 1) { R.t0 = performance.now(); R.side = side; }, dress(m) { for (const a of arms) a.traverse(o => { if (o.name === 'cloth') o.material = m; }); b.traverse(o => { if (o.isMesh && o.material.userData.u) { o.material.color.copy(m.color); } }); },
+    show(v) { b.visible = v; for (const a of arms) a.visible = v; }, e: 0,
+    tick(cam, x, y, z, yaw, sp, t, calm) { b.position.set(x + Math.sin(yaw) * .24, y, z + Math.cos(yaw) * .24); b.rotation.y = yaw + PI; const w = Math.min(1, cam.aspect * .85), k = (performance.now() - R.t0) / 1000, e = R.t0 && k < 1.15 ? Math.sin(Math.min(1, k / 1.15) * PI) : 0, A = calm ? 0 : Math.min(1, sp / 6), sn = Math.sin(b.userData.ph); R.e = e;
+      arms.forEach((a, i) => { const s = i ? 1 : -1, r = s === R.side ? e : 0, vis = Math.max(r, A * .8); a.visible = b.visible && vis > .03; a.position.copy(cam.position); a.quaternion.copy(cam.quaternion); a.translateX(s * w * (.5 - r * .3)); a.translateY(-.98 + vis * .42 + r * .26 + Math.abs(sn) * A * .03); a.translateZ(-.42 - r * .5 + s * sn * A * .2); a.rotateY(s * (.16 + r * .1)); a.rotateX(.24 + r * .1); a.rotateZ(-s * r * .5); }); } }; return R;
 }

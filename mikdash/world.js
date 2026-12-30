@@ -3,8 +3,9 @@ const T3 = THREE, PI = Math.PI;
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 /* ---------- מרקמים מצוירים בקוד ---------- */
+const HR = Math.min(innerWidth, innerHeight) < 600 ? 1 : 2; // רזולוציית מרקמים
 function tex(w, h, draw, ru = 1, rv = 1) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const c = document.createElement('canvas'), k = HR; c.width = w * k; c.height = h * k; const cx = c.getContext('2d'); cx.scale(k, k); draw(cx, w, h);
   const t = new T3.CanvasTexture(c); t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(ru, rv); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 function noise(g, w, h, n, a, dark) { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${dark ? '60,45,25' : '255,255,255'},${rnd() * a})`; const s = 1 + rnd() * 3; g.fillRect(rnd() * w, rnd() * h, s, s); } }
@@ -72,6 +73,7 @@ function makeMats() {
   M.wool = S({ color: '#efe9dc', roughness: 1 }); M.dark = S({ color: '#2f2a26', roughness: 1 }); M.brown = S({ color: '#7a4a2a', roughness: .95 }); M.ash = S({ color: '#8d8983', roughness: 1 }); M.salt = S({ color: '#ffffff', roughness: 1 }); M.ember = new T3.MeshBasicMaterial({ color: '#ff7a22' });
   M.robe0 = S({ color: '#8b6a48', roughness: .95 }); M.robe1 = S({ color: '#5d7286', roughness: .95 }); M.robe2 = S({ color: '#b59a6c', roughness: .95 }); M.robe3 = S({ color: '#7b4a42', roughness: .95 });
   M.clay = S({ color: '#b5673e', roughness: .9 });
+  for (const [n, b] of [['stone', .11], ['pave', .09], ['wave', .06], ['plate', .035], ['wood', .05], ['lime', .06], ['par', .02], ['mas', .02], ['sand', .08]]) { M[n].bumpMap = M[n].map; M[n].bumpScale = b; } // עומק לאבן ולזהב
   const st = ['#b3202c', '#2b8f58', '#d8e6e2', '#c43c2f', '#2348a8', '#e7e7ee', '#7ac0c9', '#8a8f98', '#7c4bb0', '#3fa7b5', '#20242c', '#6fb04a']; st.forEach((c, i) => M['gem' + i] = S({ color: c, roughness: .15, metalness: .1, emissive: c, emissiveIntensity: .25 }));
 }
 
@@ -112,15 +114,36 @@ class World {
     ax === 'z' ? this.geo(m, g, c, (y0 + y1) / 2, (a0 + a1) / 2, PI / 2) : this.geo(m, g, (a0 + a1) / 2, (y0 + y1) / 2, c);
     if (solid) this.boxes.push(ax === 'z' ? [c - .08, c + .08, y0, y1, a0, a1] : [a0, a1, y0, y1, c - .08, c + .08]);
   }
+  // וילון חי: קבוע בקצה אחד, נאסף הצידה כשמתקרבים אל צד המעבר
+  drape(m, x, zf, dir, L, y0, y1, k, near, east, west) {
+    const g = new T3.PlaneGeometry(L, y1 - y0, Math.min(150, L * 8 | 0), 10), P = g.attributes.position, U2 = g.attributes.uv; for (let i = 0; i < P.count; i++) { const a = P.getX(i) + L / 2; U2.setXY(i, a / 10, U2.getY(i) * (y1 - y0) / 10); P.setXYZ(i, a, P.getY(i) + (y1 - y0) / 2, Math.sin(a * 4.2) * .085 + Math.sin(a * 9.1 + 1) * .03); } g.computeVertexNormals();
+    const u = { uO: { value: 0 }, uT: null }, c = m.clone(); c.bumpMap = m.bumpMap; c.onBeforeCompile = (s) => { u.uT = FX.t; Object.assign(s.uniforms, u); s.vertexShader = 'uniform float uO,uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nfloat hh=clamp(1.-position.y/${(y1 - y0).toFixed(1)},0.,1.);transformed.z+=(.035+.16*uO*(1.-uO)*4.)*hh*sin(uT*1.6+position.x*1.3+position.y*.35);`); }; c.customProgramCacheKey = () => 'drape' + (y1 - y0).toFixed(1);
+    const q = new T3.Mesh(g, c), p = new T3.Group(), b = [x - .08, x + .08, y0, y1, Math.min(zf, zf + dir * L), Math.max(zf, zf + dir * L)]; q.castShadow = q.receiveShadow = true; p.add(q); p.position.set(x, y0, zf); p.rotation.y = -dir * PI / 2; this.g.add(p);
+    const d = { x, near, east, west, o: 0, u, box: b, set(o) { const f = 1 - (1 - k) * o, e = zf + dir * L * f; p.scale.x = f; q.scale.z = 1 + o * 1.8; u.uO.value = o; b[4] = Math.min(zf, e); b[5] = Math.max(zf, e); } }; b.d = d; this.boxes.push(b); (this.dyn ||= []).push(d); return d;
+  }
+  // מציאת דרך על הרצפה: A* על רשת, כולל מדרגות, ואז יישור הקו
+  route(x0, z0, f0, x1, z1, y1) {
+    const dy = this.dyn || [], old = dy.map(d => d.o); dy.forEach(d => d.set(1)); const S = .6, B = this.bounds, lim = 160000, key = (i, j) => i * 4096 + j, ox = x0, oz = z0, ti = Math.round((x1 - ox) / S), tj = Math.round((z1 - oz) / S);
+    const heap = [], push = (n) => { let i = heap.push(n) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= n[0]) break; heap[i] = heap[p]; i = p; } heap[i] = n; }, pop = () => { const r = heap[0], n = heap.pop(); if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= n[0]) break; heap[i] = heap[c]; i = c; } heap[i] = n; } return r; };
+    const step = (x, z, nx, nz, f) => { const r = this.blocked(x, z, f) ? .02 : .27; if (nx < B[0] || nx > B[1] || nz < B[2] || nz > B[3] || this.blocked(nx, nz, f, r)) return null; const g = this.ground(nx, nz, f); return g < f - 1.7 || g > f + 1.35 ? null : g; };
+    const line = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / .2)); let f = a[2], x = a[0], z = a[1]; for (let i = 1; i <= n; i++) { const nx = a[0] + (b[0] - a[0]) * i / n, nz = a[1] + (b[1] - a[1]) * i / n; f = step(x, z, nx, nz, f); if (f === null) return null; x = nx; z = nz; } return f; };
+    let out = null; const direct = line([x0, z0, f0], [x1, z1]);
+    if (direct !== null && Math.abs(direct - y1) < 1.6) out = [[x0, z0, f0], [x1, z1, direct]]; else {
+      const best = new Map([[key(2048, 2048), [0, null, x0, z0, f0]]]), done = new Set(); push([Math.hypot(ti, tj), 0, 0]); let end = null, n = 0;
+      while (heap.length && n++ < lim) { const [, i, j] = pop(), k = key(i + 2048, j + 2048); if (done.has(k)) continue; done.add(k); const c = best.get(k); if (Math.abs(i - ti) < 2 && Math.abs(j - tj) < 2 && Math.abs(c[4] - y1) < 1.7) { end = k; break; }
+        for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { if (!a && !b || Math.abs(i + a) > 2000 || Math.abs(j + b) > 2000) continue; const k2 = key(i + a + 2048, j + b + 2048); if (done.has(k2)) continue; const g = c[0] + (a && b ? 1.42 : 1), q = best.get(k2); if (q && q[0] <= g) continue; const nx = ox + (i + a) * S, nz = oz + (j + b) * S, f = step(c[2], c[3], nx, nz, c[4]); if (f === null) continue; if (a && b && (this.blocked(nx, c[3], c[4], .2) || this.blocked(c[2], nz, c[4], .2))) continue; best.set(k2, [g + Math.abs(f - c[4]) * .4, k, nx, nz, f]); push([g + 1.35 * Math.hypot(i + a - ti, j + b - tj), i + a, j + b]); } }
+      if (end !== null) { const p = []; for (let k = end; k !== null; k = best.get(k)[1]) { const c = best.get(k); p.push([c[2], c[3], c[4]]); } p.reverse(); const last = p[p.length - 1]; if (line(last, [x1, z1]) !== null) p.push([x1, z1, y1]); out = [p[0]]; let i = 0; while (i < p.length - 1) { let j = Math.min(p.length - 1, i + 90); while (j > i + 1 && line(p[i], p[j]) === null) j = i + 1 + ((j - i - 1) * .7 | 0); out.push(p[j]); i = j; } }
+    } dy.forEach((d, i) => d.set(old[i])); return out;
+  }
   bake(o) { o.updateMatrixWorld(true); o.traverseVisible(c => { if (c.isMesh) this.mat(c.material, c.geometry, c.matrixWorld); }); }
   finish() {
     for (const [m, k] of this.b) { const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(k.p, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(k.n, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(k.u, 2)); g.setIndex(k.i); const q = new T3.Mesh(g, m); q.castShadow = m !== M.water && m !== M.ember; q.receiveShadow = true; this.g.add(q); }
-    this.b.clear(); this.big = this.boxes.filter(b => (b[1] - b[0]) * (b[3] - b[2]) * (b[5] - b[4]) > 18);
+    this.b.clear(); this.big = this.boxes.filter(b => (b[1] - b[0]) * (b[3] - b[2]) * (b[5] - b[4]) > 18 || b.d);
     // ponytail: אינדקס רשת פשוט במקום ספריית פיזיקה
     this.grid = new Map(); for (const b of this.boxes) for (let i = Math.floor((b[0] - 1) / 16); i <= Math.floor((b[1] + 1) / 16); i++) for (let j = Math.floor((b[4] - 1) / 16); j <= Math.floor((b[5] + 1) / 16); j++) { const q = i + ',' + j; if (!this.grid.has(q)) this.grid.set(q, []); this.grid.get(q).push(b); }
   }
   near(x, z) { return this.grid.get(Math.floor(x / 16) + ',' + Math.floor(z / 16)) || []; }
-  ground(x, z, feet) { let y = -Infinity; for (const b of this.near(x, z)) if (x > b[0] && x < b[1] && z > b[4] && z < b[5] && b[3] <= feet + 1.3 && b[3] > y) y = b[3]; for (const f of this.fns) { const h = f(x, z); if (h !== null && h <= feet + 1.6 && h > y) y = h; } return y; }
+  ground(x, z, feet) { let y = -Infinity; for (const b of this.near(x, z)) if (x >= b[0] && x <= b[1] && z >= b[4] && z <= b[5] && b[3] <= feet + 1.3 && b[3] > y) y = b[3]; for (const f of this.fns) { const h = f(x, z); if (h !== null && h <= feet + 1.6 && h > y) y = h; } return y; }
   blocked(x, z, feet, r = .28) { for (const b of this.near(x, z)) if (b[3] > feet + 1.3 && b[2] < feet + 3.5 && x > b[0] - r && x < b[1] + r && z > b[4] - r && z < b[5] + r) return true; return false; }
   sees(a, b) { // קו ראייה מול קירות גדולים
     const d = [b[0] - a.x, b[1] - a.y, b[2] - a.z], o = [a.x, a.y, a.z];
@@ -296,6 +319,7 @@ function buildTemple() {
   // גפן הזהב, נברשת, דלתות
   w.box(plate, -92.12, -91.95, 6, 34, -13, -5, false); w.box(plate, -92.12, -91.95, 6, 34, 5, 13, false); w.box(plate, -92.12, -91.95, 26, 34, -5, 5, false);
   for (const s of [-1, 1]) w.cyl(gold, -91.2, 6, 27.5, s * 6.8, .35, .3, 14, true); w.rod(gold, [-91.2, 27.5, -10], [-91.2, 27.5, 10], .28); { const leaf = new T3.SphereGeometry(.42, 6, 4); leaf.scale(.9, .16, 1.1); for (const s of [-1, 1]) { const pts = []; for (let i = 0; i <= 40; i++) { const f = i / 40, a = f * 17; pts.push(new T3.Vector3(-91.2 + Math.cos(a) * .55, 6.2 + f * 21, s * (6.8 + Math.sin(a) * .55))); } for (let i = 1; i <= 12; i++) pts.push(new T3.Vector3(-90.8 + Math.sin(i) * .3, 27.6 + Math.sin(i * 1.3) * .5, s * (6.8 - i * .55))); const cv = new T3.CatmullRomCurve3(pts); w.mat(gold, new T3.TubeGeometry(cv, 150, .13, 6), new T3.Matrix4()); for (let i = 0; i < 130; i++) { const p = cv.getPoint(.1 + .9 * i / 130); w.geo(gold, leaf, p.x + .35 + rnd() * .5, p.y + (rnd() - .5) * 1.2, p.z + (rnd() - .5) * 1.7, rnd() * 6, rnd() * 2, rnd() * 2); } for (let i = 0; i < 13; i++) { const p = cv.getPoint(.22 + .76 * i / 13), z = p.z + (rnd() - .5) * 1.2; for (let k = 0; k < 16; k++) { const l = k < 7 ? 0 : k < 12 ? 1 : 2, q = k * 1.3; w.geo(gold, new T3.SphereGeometry(.13, 6, 5), p.x + .6 + Math.cos(q) * (.24 - l * .07), p.y - .5 - l * .23, z + Math.sin(q) * (.24 - l * .07)); } } } }
+  for (const z of [-20, -14, 14, 20]) { w.box(M.dark, -92.1, -91.9, 40, 45, z - 1.6, z + 1.6, false); w.box(marble, -92.2, -91.6, 39.4, 40, z - 2.2, z + 2.2, false); w.geo(gold, new T3.TorusGeometry(.85, .13, 10, 28), -91.2, 41, z, 0, PI / 2); for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * PI; w.geo(gold, new T3.ConeGeometry(.14, .75, 8), -91.2 + Math.cos(a) * .85, 41.4, z + Math.sin(a) * .85); } } // העטרות בחלונות ההיכל
   w.rod(gold, [-91, 36, 0], [-91, 32.5, 0], .07); w.mat(gold, new T3.LatheGeometry([[.1, 1.6], [.4, 1.2], [1.4, .5], [1.5, .3], [.9, 0], [.1, -.3]].map(p => new T3.Vector2(...p)), 24), new T3.Matrix4().makeTranslation(-91, 30.8, 0)); for (let i = 0; i < 8; i++) flame(w, -91 + Math.cos(i * PI / 4) * 1.4, 31.4, Math.sin(i * PI / 4) * 1.4, .5);
   const leafDoor = (x0, x1, z) => { w.box(plate, x0, x1, 6, 26, z - .12, z + .12); for (let y = 0; y < 5; y++) w.box(gold, x0 + .5, x1 - .5, 7 + y * 3.8, 10 + y * 3.8, z - .18, z + .18, false); }; for (const s of [-1, 1]) { w.box(plate, -98.05, -91.95, 6, 26, s * 4.98 - .06, s * 4.98 + .06, false); leafDoor(-94.9, -92.2, s * 4.6); leafDoor(-102.8, -98.1, s * 5.6); } w.box(plate, -98.1, -92, 25.9, 26.02, -5, 5, false); for (const s of [-1, 1]) { w.box(gold, -91.94, -91.7, 6, 11, s * 11.4 - 1, s * 11.4 + 1, false); }
   w.box(marble, -99.6, -98.6, 6.04, 6.1, -8.6, -7.6, false); w.geo(gold, new T3.TorusGeometry(.18, .035, 6, 12), -99.1, 6.14, -8.1, 0, PI / 2); // טבלת הסוטה
@@ -305,7 +329,7 @@ function buildTemple() {
   menorah(w, -132, 6.04, 5, 0, 1); shulchan(w, -132, 6.04, -5); goldAltar(w, -126, 6.04, 0);
   for (const z of [-7.5, 7.5]) { w.cyl(gold, -135.5, 6, 7.9, z, .32, .1, 14, true); w.cyl(gold, -135.5, 7.9, 8.05, z, .35, .35, 16); }
   // שתי פרוכות: החיצונה פתוחה מדרום, הפנימית מצפון
-  w.rod(gold, [-138, 46, -10], [-138, 46, 10], .15); w.cloth(M.par, 'z', -9.86, 8.2, 6.1, 45.8, -138, .1); w.cloth(M.par, 'z', -8.2, 9.86, 6.1, 45.8, -139.5, .1);
+  w.rod(gold, [-138, 46, -10], [-138, 46, 10], .15); w.drape(M.par, -138, -9.86, 1, 18.06, 6.1, 45.8, .9, [-138.6, 8.7, 4.6], [-130, 1.4, 6], [-142.4, -7.4, 6]); w.drape(M.par, -139.5, 9.86, -1, 18.06, 6.1, 45.8, .9, [-138.9, -8.7, 4.6], [-130, 1.4, 6], [-142.4, -7.4, 6]);
   w.box(stone, -151.5, -146.5, 6, 6.125, -2.5, 2.5); const A = new World(); ark(A, -149, 6.13, 0); A.finish(); w.ark = A.g; w.g.add(A.g); w.arkBox = [-149.75, -148.25, 6.13, 7.8, -1.25, 1.25]; w.boxes.push(w.arkBox);
   w.zones.push([-98, -76, 6, 99, -50, 50, 'ulam', -86, 24, 0], [-138.5, -98, 6, 46, -10, 10, 'heichal', -130, 9.6, 3], [-159, -138.5, 6, 46, -10, 10, 'kodesh', -143, 13, 2]);
   // לויים, כהנים ועם
@@ -322,7 +346,7 @@ function buildMishkan() {
   // חצר 100 על 50, קלעים 5 אמות
   const post = (x, z, r = 0) => { w.box(copper, x - .5, x + .5, 0, .4, z - .5, z + .5, false); w.cyl(wood, x, .4, 5.1, z, .17, .17, 10, true); w.cyl(silver, x, 5, 5.3, z, .24, .2, 10); for (const y of [2, 3.8]) w.cyl(silver, x, y, y + .1, z, .19, .19, 10); };
   for (let i = 0; i <= 20; i++) for (const z of [-25, 25]) post(-i * 5, z); for (let i = 1; i < 10; i++) { post(-100, -25 + i * 5); post(0, -25 + i * 5); }
-  for (const z of [-25, 25]) w.cloth(linen, 'x', -100, 0, .15, 5, z, .16); w.cloth(linen, 'z', -25, 25, .15, 5, -100, .16); for (const s of [-1, 1]) w.cloth(linen, 'z', s < 0 ? -25 : 10, s < 0 ? -10 : 25, .15, 5, 0, .16); w.cloth(M.mas, 'z', -10, -4.8, .15, 5, 0, .3); w.cloth(M.mas, 'z', 4.8, 10, .15, 5, 0, .3); for (let i = 0; i <= 20; i++) for (const s of [-1, 1]) { w.rod(M.wool, [-i * 5, 5, s * 25], [-i * 5, 0, s * 28.4], .03, 5); w.cyl(copper, -i * 5, 0, .5, s * 28.4, .09, .09, 6); }
+  for (const z of [-25, 25]) w.cloth(linen, 'x', -100, 0, .15, 5, z, .16); w.cloth(linen, 'z', -25, 25, .15, 5, -100, .16); for (const s of [-1, 1]) w.cloth(linen, 'z', s < 0 ? -25 : 10, s < 0 ? -10 : 25, .15, 5, 0, .16); w.drape(M.mas, .28, -10, 1, 20, .1, 5, .38, [0, 2.6, 9], [6, 2.6, 0], [-5, 2.6, 0]); for (let i = 0; i <= 20; i++) for (const s of [-1, 1]) { w.rod(M.wool, [-i * 5, 5, s * 25], [-i * 5, 0, s * 28.4], .03, 5); w.cyl(copper, -i * 5, 0, .5, s * 28.4, .09, .09, 6); }
   // מזבח הנחושת 5x5x3, מכבר, כרכוב, כבש
   w.box(copper, -27.5, -22.5, 0, 3, -2.5, 2.5); for (const x of [-27.2, -22.8]) for (const z of [-2.2, 2.2]) w.box(copper, x - .3, x + .3, 3, 3.6, z - .3, z + .3, false); w.box(copper, -27.7, -22.3, 1.5, 1.75, -2.7, 2.7, false); for (let i = 0; i <= 12; i++) for (const s of [-1, 1]) { const o = -2.55 + i * .425; w.rod(copper, [-25 + o, .1, s * 2.62], [-25 + o, 1.5, s * 2.62], .035, 5); w.rod(copper, [-25 + s * 2.62, .1, o], [-25 + s * 2.62, 1.5, o], .035, 5); } for (const y of [.4, .8, 1.2]) for (const s of [-1, 1]) { w.rod(copper, [-27.6, y, s * 2.62], [-22.4, y, s * 2.62], .035, 5); w.rod(copper, [-25 + s * 2.62, y, -2.6], [-25 + s * 2.62, y, 2.6], .035, 5); } for (const s of [-1, 1]) w.rod(copper, [-29, 1.6, s * 2.95], [-21, 1.6, s * 2.95], .09);
   { const g = new T3.BufferGeometry(), V = [[-26.5, 0, 12], [-23.5, 0, 12], [-23.5, 3, 2.5], [-26.5, 3, 2.5], [-26.5, 0, 2.5], [-23.5, 0, 2.5]], p = [], u = []; [[0, 1, 2], [0, 2, 3], [0, 3, 4], [1, 5, 2]].forEach(t => t.forEach(i => { p.push(...V[i]); u.push(V[i][0] + V[i][1], V[i][2]); })); g.setAttribute('position', new T3.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(u, 2)); g.computeVertexNormals(); w.mat(M.sand, g, new T3.Matrix4()); w.fns.push((x, z) => x > -26.5 && x < -23.5 && z > 2.4 && z < 12 ? (12 - z) / 9.5 * 3 : null); }
@@ -336,8 +360,8 @@ function buildMishkan() {
   w.box(M.par, -80, -50, 9.98, 10.04, -5, 5, false); cover(M.blue, 10.04, .06, .3, 8, -50, 8.4); cover(M.goats, 10.12, .08, .44, 9, -49.8, 9.4); cover(M.rams, 10.22, .08, .58, 2.2, -50.6, 2.2); cover(M.tachash, 10.32, .1, .72, 1.4, -51.4, 1.4);
   w.box(M.goats, -50, -49.8, 9, 10.2, -6.4, 6.4, false);
   // מסך הפתח על חמישה עמודים, פרוכת על ארבעה
-  for (let i = 0; i < 5; i++) { const z = -4.7 + i * 2.35; w.box(copper, -49.9, -49.1, 0, .6, z - .35, z + .35, false); w.cyl(gold, -49.5, .6, 9.9, z, .2, .2, 12, true); w.cyl(gold, -49.5, 9.3, 9.7, z, .32, .25, 12); } w.cloth(M.mas, 'z', -5, -2.6, .1, 9.6, -49.95, .2); w.cloth(M.mas, 'z', 2.6, 5, .1, 9.6, -49.95, .2);
-  for (let i = 0; i < 4; i++) { const z = -4.4 + i * 2.2; w.box(silver, -70.75, -70.05, 0, .6, z - .3, z + .3, false); w.cyl(gold, -70.4, .6, 9.9, z, .17, .17, 12, true); } w.cloth(M.par, 'z', -5, 2.4, .05, 9.9, -70, .14); w.cloth(M.par, 'z', 4.7, 5, .05, 9.9, -70, .2);
+  for (let i = 0; i < 5; i++) { const z = -4.7 + i * 2.35; w.box(copper, -49.9, -49.1, 0, .6, z - .35, z + .35, false); w.cyl(gold, -49.5, .6, 9.9, z, .2, .2, 12, true); w.cyl(gold, -49.5, 9.3, 9.7, z, .32, .25, 12); } w.drape(M.mas, -49.95, -5, 1, 10, .1, 9.6, .33, [-50, 1.2, 6.5], [-45, 1.4, 0], [-52.6, 1.17, 0]);
+  for (let i = 0; i < 4; i++) { const z = -4.4 + i * 2.2; w.box(silver, -70.75, -70.05, 0, .6, z - .3, z + .3, false); w.cyl(gold, -70.4, .6, 9.9, z, .17, .17, 12, true); } w.drape(M.par, -70, -5, 1, 10, .05, 9.9, .7, [-70, 3.5, 4.4], [-67, .9, 0], [-72, 3.3, 0]);
   menorah(w, -64, 0, 2.5); shulchan(w, -64, 0, -2.5); goldAltar(w, -60, 0, 0); const A = new World(); ark(A, -75, 0, 0); A.finish(); w.g.add(A.g); w.boxes.push([-75.75, -74.25, 0, 1.7, -1.25, 1.25]); w.cyl(M.clay, -72.6, 0, .8, -3.6, .2, .3, 12); w.rod(wood, [-73.4, .1, -4.6], [-73.4, 3, -4.75], .05); for (let i = 0; i < 6; i++) w.sph(M.wool, -73.4 + (i % 2 ? .1 : -.1), 1.9 + i * .18, -4.72, .07, 6);
   w.zones.push([-70, -50, 0, 10, -5, 5, 'mkodesh', -62.4, 3.6, 1], [-81, -70, 0, 10, -5, 5, 'mkk', -72, 6, 0]);
   // המחנה

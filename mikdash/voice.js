@@ -1,0 +1,20 @@
+// דיבור עברי ברור בקול של הדפדפן, וצלילי סביבה קצרים. רמקול אחד לכל האתר
+const VO = (() => {
+  let on = true, tok = 0, ac = null; try { on = localStorage.getItem('mikdash-voice') !== '0'; } catch {}
+  const mob = /Android|iPhone|iPad/i.test(navigator.userAgent), born = Date.now();
+  const list = () => { try { return speechSynthesis.getVoices().filter(v => /^(he|iw)/i.test(v.lang)); } catch { return []; } };
+  const rank = (v) => (/natural|neural/i.test(v.name) ? 8 : 0) + (/avri|asaf|male|גבר/i.test(v.name) && !/female/i.test(v.name) ? 4 : 0) + (/google|online/i.test(v.name) ? 2 : 0);
+  const voice = () => list().sort((a, b) => rank(b) - rank(a))[0] || null;
+  const NUM = { 'י״ד': 'ארבעה עשר', 'ט״ו': 'חמישה עשר', 'כ״ה': 'עשרים וחמישה', 'כ״א': 'עשרים ואחת', 'ק״נ': 'מאה וחמישים', 'קי״ג': 'מאה שלוש עשרה', 'קי״ח': 'מאה שמונה עשרה', 'רש״י': 'רשי', 'רמב״ם': 'רמבם' };
+  const clean = (t) => String(t).replace(/<[^>]+>/g, ' ').replace(/[\u0591-\u05c7]/g, '').replace(/[\u05d0-\u05ea]+״[\u05d0-\u05ea]/g, m => { for (const k in NUM) if (m.endsWith(k)) return m.slice(0, -k.length) + NUM[k]; return m.replace('״', ''); }).replace(/(^|[\s(])([ולבכהש]?)ה׳/g, '$1$2השם').replace(/([\s(])ר׳/g, '$1רבי').replace(/[׳״"]/g, '').replace(/\s+/g, ' ').trim();
+  const V = { get on() { return on; }, speaking: false, ready: () => !!voice() || mob, missing: () => !voice() && !mob && Date.now() - born > 1500,
+    stop() { tok++; V.speaking = false; try { speechSynthesis.cancel(); } catch {} },
+    say(t) { V.stop(); if (!on || !V.ready()) return; const my = tok, v = voice(), parts = clean(t).match(/[^.!?:]+[.!?:]*/g) || []; // משפט אחר משפט: כרום קוטע קטעים ארוכים
+      setTimeout(() => { const next = () => { if (my !== tok) return; const p = parts.shift(); if (!p) { V.speaking = false; return; } if (!/[\u05d0-\u05ea\d]/.test(p)) return next(); const u = new SpeechSynthesisUtterance(p.trim()); if (v) u.voice = v; u.lang = v ? v.lang : 'he-IL'; u.rate = 1; u.pitch = 1; u.volume = 1; u.onstart = () => { if (my === tok) V.speaking = true; }; u.onend = next; u.onerror = () => { if (my === tok) V.speaking = false; }; V.u = u; speechSynthesis.speak(u); }; next(); }, 80); },
+    toggle() { on = !on; try { localStorage.setItem('mikdash-voice', on ? '1' : '0'); } catch {} if (!on) V.stop(); V.paint(); return on; },
+    paint() { for (const b of document.querySelectorAll('[data-spk]')) { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'השתקה' : 'הפעלת קול'); b.innerHTML = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z" fill="currentColor"/>${on ? '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`; } },
+    hint() { if (!on || !V.missing()) return ''; return /Windows/.test(navigator.userAgent) && !/Edg\//.test(navigator.userAgent) ? `<p class="vh">בדפדפן הזה אין קול עברי. <a href="microsoft-edge:${location.href.split('#')[0]}">פתיחה בדפדפן Edge</a>, שיש בו קול עברי ברור בחינם.</p>` : '<p class="vh">במכשיר הזה אין קול עברי מותקן. אפשר להוסיף אותו בהגדרות השפה.</p>'; },
+    noise(d, f, g) { if (!on) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), c = b.getChannelData(0); for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * Math.sin(i / n * Math.PI) ** 1.5; const s = ac.createBufferSource(), q = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = .8; a.gain.value = g; s.connect(q).connect(a).connect(ac.destination); s.start(); } catch {} } };
+  try { speechSynthesis.getVoices(); speechSynthesis.addEventListener?.('voiceschanged', () => V.paint()); } catch {}
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-spk]')) V.toggle(); }); return V;
+})();

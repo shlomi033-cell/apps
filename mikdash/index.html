@@ -39,13 +39,15 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 #spots i{font:700 18px/30px Georgia,serif;width:32px;height:32px;border-radius:50%;background:var(--shesh);color:var(--tch);border:2px solid var(--gold);text-align:center;box-shadow:0 1px 6px #0008}
 #fade{position:fixed;inset:0;z-index:9;background:#0b2347;opacity:0;pointer-events:none;transition:opacity .22s}#fade.on{opacity:1}
 #spots .g i{background:var(--tch);color:#fff;border-color:#fff;font:700 18px/28px Arial;transform:rotate(-90deg)}
-.w{animation:wd .22s both;animation-delay:calc(var(--i)*.115s)}@keyframes wd{from{opacity:0}}
+.w{animation:wd .22s both;animation-delay:calc(var(--i)*.07s)}@keyframes wd{from{opacity:0}}
+#bar .spk,#gside .spk{display:grid;place-items:center;padding:0 11px}.spk[aria-pressed=false]{opacity:.72}.vh{background:#fff3cf;border-radius:10px;padding:8px 12px;margin-top:10px!important;font-size:15px}.vh a{color:var(--tch);font-weight:700}
 #spots .k i{background:var(--shani);color:#fff;font:700 17px/29px "Frank Ruhl Libre",serif}
 #spots span{color:#fff;font-weight:700;font-size:14px;white-space:nowrap;text-shadow:0 0 4px #000,0 1px 3px #000}
 #sheet{position:fixed;z-index:12;inset-inline:0;bottom:0;max-height:64vh;overflow:auto;overscroll-behavior:contain;background:var(--shesh);border-top:5px solid var(--tch);border-radius:16px 16px 0 0;padding:16px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px #0006}
 @media(min-width:760px){#sheet{inset-inline:auto 16px;right:16px;left:auto;bottom:16px;width:420px;max-height:calc(100vh - 96px);border-radius:12px;border:0;border-top:5px solid var(--tch)}}
 #sheet header{display:flex;gap:10px;align-items:start;justify-content:space-between}
 #sheet h2{font-size:29px;color:var(--tch);padding-top:6px}
+#sheet header h2{flex:1}#sheet.min{padding-bottom:12px}#sheet.min>:not(header){display:none}
 #sheet h3{font-size:19px;color:var(--arg);margin:14px 0 2px}
 #sheet p{margin:4px 0}
 #sheet .x{font-size:26px;line-height:1;width:44px;flex:none;color:var(--tch)}
@@ -117,24 +119,25 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 </main>
 <div id="hud" hidden>
   <div id="spots"></div>
-  <div id="bar"><button id="bhome">יציאה</button><div id="where" aria-live="polite"></div><button id="bset">הגדרות</button></div>
+  <div id="bar"><button id="bhome">יציאה</button><div id="where" aria-live="polite"></div><button data-spk class="spk"></button><button id="bset">הגדרות</button></div>
   <div id="stick" aria-hidden="true"><i></i></div>
   <div id="tools"><button id="bkohen">מפגש עם כהן</button><button id="bplaces">לאן נכנסים?</button></div>
   <div id="tip"></div>
   <div id="ghud"><div class="top"><span id="gname2"></span><span id="gdots" role="img"></span><span class="p"><span id="gpts">0</span> נק׳</span></div>
     <div id="gnav"><svg id="garrow" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4 52 50 30 39 8 50Z" fill="#ffd77a" stroke="#ad1f2d" stroke-width="4" stroke-linejoin="round"/></svg><span id="gto"></span></div>
-    <div id="gside"><button id="grun" aria-pressed="false">לרוץ</button><button id="gview">לראות אותי</button><button id="gtake">קחו אותי לשם</button><button id="gmute" aria-pressed="true">צליל פועל</button></div><button id="gpress" hidden>לפתוח את הקופסה</button><div id="gtoast" role="status" hidden></div></div>
+    <div id="gside"><button id="grun" aria-pressed="false">לרוץ</button><button id="gview">לראות אותי</button><button id="gtake">קחו אותי לשם</button><button id="gmute" data-spk class="spk"></button></div><button id="gpress" hidden>לפתוח את הקופסה</button><div id="gtoast" role="status" hidden></div></div>
 </div>
 <div id="cine"><b id="gtitle"></b><button id="gskip" hidden>דילוג</button></div>
 <div id="fade"></div>
 <div id="print"></div>
 <section id="sheet" hidden aria-live="polite"></section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-<script src="content.js?v=6"></script>
-<script src="world.js?v=6"></script>
-<script src="journeys.js?v=6"></script>
-<script src="figures.js?v=6"></script>
-<script src="game.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="content.js?v=7"></script>
+<script src="voice.js?v=7"></script>
+<script src="world.js?v=7"></script>
+<script src="journeys.js?v=7"></script>
+<script src="figures.js?v=7"></script>
+<script src="game.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

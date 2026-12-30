@@ -15,7 +15,7 @@ jobs:
         with: { ref: main, persist-credentials: false }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install faster-whisper==1.1.1 requests
+      - run: pip install faster-whisper==1.1.1 requests && (command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg))
       - run: mkdir -p out && node mikdash/voice/texts.mjs > out/texts.json && python mikdash/voice/check.py out/texts.json mikdash/voice out
       - uses: actions/upload-artifact@v4
         with: { name: check, path: out, if-no-files-found: error }

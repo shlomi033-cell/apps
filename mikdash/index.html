@@ -37,6 +37,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 #tip{position:absolute;left:50%;transform:translateX(-50%);top:26%;width:min(86%,350px);background:#0b2347e0;color:#fff;border-radius:12px;padding:12px 16px;text-align:center}
 #spots button{position:absolute;left:0;top:0;min-height:44px;min-width:44px;pointer-events:auto;display:flex;align-items:center;gap:6px;padding:0;will-change:transform}
 #spots i{font:700 18px/30px Georgia,serif;width:32px;height:32px;border-radius:50%;background:var(--shesh);color:var(--tch);border:2px solid var(--gold);text-align:center;box-shadow:0 1px 6px #0008}
+#fade{position:fixed;inset:0;z-index:9;background:#0b2347;opacity:0;pointer-events:none;transition:opacity .22s}#fade.on{opacity:1}
+#spots .g i{background:var(--tch);color:#fff;border-color:#fff;font:700 18px/28px Arial;transform:rotate(-90deg)}
+.w{animation:wd .22s both;animation-delay:calc(var(--i)*.115s)}@keyframes wd{from{opacity:0}}
 #spots .k i{background:var(--shani);color:#fff;font:700 17px/29px "Frank Ruhl Libre",serif}
 #spots span{color:#fff;font-weight:700;font-size:14px;white-space:nowrap;text-shadow:0 0 4px #000,0 1px 3px #000}
 #sheet{position:fixed;z-index:12;inset-inline:0;bottom:0;max-height:64vh;overflow:auto;overscroll-behavior:contain;background:var(--shesh);border-top:5px solid var(--tch);border-radius:16px 16px 0 0;padding:16px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px #0006}
@@ -123,13 +126,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
     <div id="gside"><button id="grun" aria-pressed="false">לרוץ</button><button id="gview">לראות אותי</button><button id="gtake">קחו אותי לשם</button><button id="gmute" aria-pressed="true">צליל פועל</button></div><button id="gpress" hidden>לפתוח את הקופסה</button><div id="gtoast" role="status" hidden></div></div>
 </div>
 <div id="cine"><b id="gtitle"></b><button id="gskip" hidden>דילוג</button></div>
+<div id="fade"></div>
 <div id="print"></div>
 <section id="sheet" hidden aria-live="polite"></section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-<script src="content.js?v=4"></script>
-<script src="world.js?v=4"></script>
-<script src="journeys.js?v=4"></script>
-<script src="game.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="content.js?v=5"></script>
+<script src="world.js?v=5"></script>
+<script src="journeys.js?v=5"></script>
+<script src="game.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

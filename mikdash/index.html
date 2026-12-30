@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>המקדש והמשכן</title>
-<meta name="claude:search" content="סיור תלת־ממדי בגוף ראשון בבית המקדש השני ובמשכן, בעברית. בוחרים מקדש או משכן, נכנסים לעזרות, להיכל ולקודש הקודשים, לוחצים על כל כלי לקבלת הסבר, מידות, מחלוקות ומקורות, וצופים בכהן המדגים את העבודה. 3D walkthrough of the Second Temple and the Tabernacle.">
+<meta name="claude:search" content="סיור תלת־ממדי בגוף ראשון בבית המקדש השני ובמשכן, בעברית. בוחרים מקדש או משכן, נכנסים לעזרות, להיכל ולקודש הקודשים, לוחצים על כל כלי לקבלת הסבר, מידות, מחלוקות ומקורות, וצופים בכהן המדגים את העבודה. יש גם משחק לילדים: מסע של עשר תחנות עם חידות, נקודות ותעודה. 3D walkthrough of the Second Temple and the Tabernacle.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap">
 <style>
@@ -21,11 +21,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 #load h1{font-size:42px}
 #home{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;color:#fff;pointer-events:none}
 #home button{pointer-events:auto;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:start;padding:20px 22px;background:linear-gradient(#0b234700 42%,#0b2347e0);text-shadow:0 1px 8px #0b2347}
-#home button+button{border-top:3px solid var(--gold);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+#home button:last-of-type{border-top:3px solid var(--gold);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 #home b{font:900 52px/1 "Frank Ruhl Libre",serif}
 #home span{font-size:17px;max-width:32ch}
 #home p{position:absolute;top:calc(14px + env(safe-area-inset-top));inset-inline:0;margin:0;text-align:center;font:700 23px "Frank Ruhl Libre",serif;text-shadow:0 1px 8px #0b2347,0 0 3px #0b2347}
-@media(min-width:760px){#home{flex-direction:row}#home button+button{border-top:0;border-inline-start:3px solid var(--gold)}#home b{font-size:76px}#home button{padding:44px}}
+@media(min-width:760px){#home{flex-direction:row}#home button:last-of-type{border-top:0;border-inline-start:3px solid var(--gold)}#home b{font-size:76px}#home button{padding:44px}}
 #hud{position:fixed;z-index:5;inset:0;pointer-events:none}
 #bar{position:absolute;top:calc(8px + env(safe-area-inset-top));inset-inline:8px;display:flex;gap:6px;align-items:center}
 #bar button,#tools button{pointer-events:auto;background:#0b2347d9;color:#fff;border-radius:10px;padding:0 13px;font-weight:600;white-space:nowrap}
@@ -63,12 +63,48 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 .demo #stick,.demo #tools,.demo #spots,.demo #tip{display:none}
 .demo #sheet{max-height:46vh}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#mode{position:fixed;inset:0;z-index:10;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;padding:22px 18px calc(34px + env(safe-area-inset-bottom));background:linear-gradient(#0b234700 40%,#0b2347d9)}
+#mode h1{position:absolute;top:calc(26px + env(safe-area-inset-top));inset-inline:16px;text-align:center;font-size:clamp(42px,8vw,74px);font-weight:900;text-shadow:0 2px 14px #0b2347,0 0 4px #0b2347}
+#mode div{display:flex;gap:14px;width:min(100%,760px)}
+#mode button{flex:1;border-radius:18px;padding:18px 12px;background:var(--shesh);color:var(--tch);border:4px solid var(--gold)}
+#mode #mgame{background:var(--gold);color:var(--deep);border-color:#fff}
+#mode b{display:block;font:900 clamp(34px,6vw,48px)/1.05 "Frank Ruhl Libre",serif}
+#home .back{position:absolute;top:calc(8px + env(safe-area-inset-top));inset-inline-start:8px;flex:none!important;padding:0 14px!important;background:#0b2347d9!important;border:0!important;border-radius:10px;font-weight:700;display:block!important;z-index:1}
+#ghud{display:none}
+.game #ghud{display:block}
+.game #tools,.game #bset,.game #where,.game #spots,.game #tip{display:none!important}
+#ghud .top{position:absolute;top:calc(8px + env(safe-area-inset-top));inset-inline:96px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;background:#0b2347d9;border-radius:10px;padding:5px 12px;min-height:44px}
+#gname2{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gdots{display:flex;gap:4px;flex:none}#gdots i{width:11px;height:11px;border-radius:50%;background:#ffffff40}#gdots .on{background:var(--gold)}#gdots .now{background:#fff;outline:2px solid var(--gold)}
+#ghud .p{font:900 24px/1 "Frank Ruhl Libre",serif;color:var(--gold);white-space:nowrap}
+#gnav{position:absolute;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:#fff;font-weight:700;text-shadow:0 0 5px #000,0 1px 3px #000;white-space:nowrap}
+#garrow{width:58px;height:58px;filter:drop-shadow(0 2px 4px #0009)}
+#gside{position:absolute;right:10px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#gside button{pointer-events:auto;border-radius:12px;padding:0 15px;min-height:50px;font-weight:700;background:var(--gold);color:var(--deep)}#gside #gmute,#gside #gview{background:#0b2347d9;color:#fff}
+#gpress{position:absolute;left:50%;top:60%;transform:translateX(-50%);pointer-events:auto;background:var(--gold);color:var(--deep);border:3px solid #fff;border-radius:99px;font:700 23px "Frank Ruhl Libre",serif;padding:10px 26px;white-space:nowrap;animation:pls 1s ease-in-out infinite alternate}@keyframes pls{to{transform:translateX(-50%) scale(1.07)}}
+#cine{display:none}.cine #cine{display:block;position:fixed;inset:0;z-index:11;pointer-events:none;border:solid var(--deep);border-width:9vh 0;color:#fff}.cine #hud{visibility:hidden}
+#gtitle{position:absolute;bottom:-7vh;inset-inline:16px;text-align:center;font:900 clamp(28px,5vw,46px)/1.1 "Frank Ruhl Libre",serif;text-shadow:0 2px 10px #000,0 0 4px #000}
+#gskip{position:absolute;top:10px;inset-inline-end:12px;pointer-events:auto;background:#0b2347d9;border-radius:10px;padding:0 16px;font-weight:700}
+#gtoast{position:absolute;top:33%;left:50%;transform:translateX(-50%);width:max-content;max-width:86%;background:var(--shesh);color:var(--tch);font-weight:700;font-size:19px;border:3px solid var(--gold);border-radius:14px;padding:9px 18px;text-align:center}
+.game #sheet{max-height:58vh}.game #sheet~*{pointer-events:none}
+@media(min-width:760px){.game #sheet{max-height:calc(100vh - 78px)}}
+.demo.game #ghud,.demo.game #bar{display:none}
+#sheet .big{font-size:19px}
+#sheet blockquote{margin:10px 0;padding:10px 14px;background:#eef3fb;border-radius:12px;font:700 22px/1.4 "Frank Ruhl Libre",serif;color:var(--tch)}#sheet cite{display:block;font:400 14px Assistant,sans-serif;color:#46536a}
+.ans{display:grid;gap:9px;margin-top:12px}.ans button{background:#e7edf7;color:var(--tch);border-radius:14px;min-height:56px;font-size:20px;font-weight:700;padding:8px 14px}.ans button:hover{background:#d4e0f4}.ans button:disabled{opacity:.42;text-decoration:line-through}
+.pts{font:900 34px/1 "Frank Ruhl Libre",serif;color:var(--shani)}
+#sheet label{font-weight:700;font-size:19px}#sheet input{display:block;width:100%;font:700 20px Assistant,sans-serif;padding:11px 14px;border:2px solid var(--tch);border-radius:12px;margin:5px 0;color:var(--deep);background:#fff}#gerr{color:var(--shani);font-weight:700}
+.harp{display:flex;gap:7px;height:130px;margin:10px 0}.harp button{flex:1;background:linear-gradient(90deg,#0000 42%,#b8862b 42% 58%,#0000 58%),#f3e3b8;border-radius:10px;min-height:0;height:100%;touch-action:manipulation}.harp button:nth-child(n+4){height:86%}.harp button:nth-child(n+6){height:72%}.harp button:active{background-color:var(--gold)}
+.cert{border:5px double var(--gold);border-radius:14px;padding:14px;text-align:center;background:#fffaf0;margin:10px 0}.cert b{display:block;font:900 38px/1.1 "Frank Ruhl Libre",serif;color:var(--tch)}.cert em{font:700 24px "Frank Ruhl Libre",serif;color:var(--shani)}
+.conf{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-20px;width:10px;height:16px;animation:fall 2s ease-in forwards}@keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
 </style>
 </head>
 <body>
 <div id="load" role="status"><h1>המקדש והמשכן</h1><p id="lt">טוען את הסיור...</p></div>
 <canvas id="c" tabindex="0" aria-label="סיור תלת־ממדי. חיצים להליכה, גרירה להסתכלות"></canvas>
+<main id="mode" hidden><h1>המקדש והמשכן</h1><div><button id="mtour"><b>סיור</b><span>לטייל וללמוד בחופשיות</span></button><button id="mgame"><b>משחק</b><span>חידות, רימונים ונקודות</span></button></div></main>
 <main id="home" hidden>
+  <button class="back">חזרה</button>
   <button data-w="t"><b>בית המקדש</b><span>הבית השני, מהר הבית ועד קודש הקודשים</span></button>
   <button data-w="m"><b>המשכן</b><span>אוהל מועד במדבר, לב מחנה ישראל</span></button>
   <p>איפה תרצה לבקר?</p>
@@ -79,11 +115,16 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
   <div id="stick" aria-hidden="true"><i></i></div>
   <div id="tools"><button id="bkohen">מפגש עם כהן</button><button id="bplaces">לאן נכנסים?</button></div>
   <div id="tip"></div>
+  <div id="ghud"><div class="top"><span id="gname2"></span><span id="gdots" role="img"></span><span class="p"><span id="gpts">0</span> נק׳</span></div>
+    <div id="gnav"><svg id="garrow" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4 52 50 30 39 8 50Z" fill="#ffd77a" stroke="#ad1f2d" stroke-width="4" stroke-linejoin="round"/></svg><span id="gto"></span></div>
+    <div id="gside"><button id="grun" aria-pressed="false">לרוץ</button><button id="gview">לראות אותי</button><button id="gtake">קחו אותי לשם</button><button id="gmute" aria-pressed="true">צליל פועל</button></div><button id="gpress" hidden>לפתוח את הקופסה</button><div id="gtoast" role="status" hidden></div></div>
 </div>
+<div id="cine"><b id="gtitle"></b><button id="gskip" hidden>דילוג</button></div>
 <section id="sheet" hidden aria-live="polite"></section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-<script src="content.js"></script>
-<script src="world.js"></script>
-<script src="app.js"></script>
+<script src="content.js?v=2"></script>
+<script src="world.js?v=2"></script>
+<script src="game.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

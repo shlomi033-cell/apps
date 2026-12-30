@@ -195,6 +195,10 @@ function kohen(garb = 'k', robe = 0) { // robe: איש ישראל ולא כהן
   const hold = new T3.Group(); hold.position.set(0, 1.95, .95); body.add(hold);
   g.userData = { body, arms, head, gold, hold, held: '', pose: 'down' }; setGarb(g, garb); setPose(g, 'down', 1); return g;
 }
+function child(girl) { // דמות השחקן
+  const k = kohen('k', girl ? M.purple : M.blue), H = k.userData.head; H.children.forEach(c => { if (c.material === M.beard && c.geometry.type === 'SphereGeometry') c.visible = false; });
+  const ad = (g, x, y, z, a, b, c) => { const q = new T3.Mesh(g, M.beard); q.position.set(x, y, z); q.scale.set(a, b, c); q.castShadow = true; H.add(q); }, S = new T3.SphereGeometry(.2, 12, 9); ad(S, 0, .02, -.06, 1.08, 1.05, .95); if (girl) { ad(S, 0, -.2, -.13, .95, 1.5, .55); } k.scale.setScalar(.76); return k;
+}
 function setGarb(k, g) { k.userData.gold.visible = g === 'g'; }
 const POSES = { down: [0, .08, 0, 0], offer: [-1.12, -.18, 0, 0], raise: [-2.35, -.1, 0, 0], bless: [-2.75, .12, 0, 0], lay: [-1.0, -.12, .28, 0], bow: [-.5, -.05, .75, 0], prostrate: [-2.7, .1, 1.45, -.1] };
 function setPose(k, name, f) { const p = POSES[name], u = k.userData, L = T3.MathUtils.lerp; u.pose = name; [-1, 1].forEach((s, i) => { u.arms[i].rotation.x = L(u.arms[i].rotation.x, p[0], f); u.arms[i].rotation.z = L(u.arms[i].rotation.z, s * p[1], f); }); u.body.rotation.x = L(u.body.rotation.x, p[2], f); u.body.position.y = L(u.body.position.y, p[3] ? .35 : 0, f); u.hold.position.set(0, name === 'raise' || name === 'bless' ? 3.35 : 2.02, name === 'raise' ? .82 : .95); }
@@ -225,9 +229,12 @@ function buildTemple() {
   sorg('z', -124, 110, 159, [[0, 12, -14]]); sorg('z', -124, 110, -204); sorg('x', -204, 159, -124, [[-20, 12, -14]]); sorg('x', -204, 159, 110, [[0, 12, -14]]);
   // עזרת נשים
   w.box(pave, 5, 145, -30, -10, -72.5, 72.5); for (let i = 0; i < 12; i++) w.box(marble, 145, 151 - i * .5, -16, -15.5 + i * .5, -10, 10);
-  w.wall(stone, 'z', -72.5, 72.5, -10, 14, 140, 145, [[0, 10, 10]]); for (const s of [-1, 1]) { w.box(plate, 138, 142.6, -10, 10, s * 5.5 - .3, s * 5.5 + .3); w.wall(stone, 'x', 5, 140, -10, 14, s > 0 ? 67.5 : -72.5, s > 0 ? 72.5 : -67.5); }
+  w.wall(stone, 'z', -72.5, 72.5, -10, 14, 140, 145, [[0, 10, 10]]); for (const s of [-1, 1]) { w.box(null, 138, 142.6, -10, 10, s * 5.5 - .3, s * 5.5 + .3); w.wall(stone, 'x', 5, 140, -10, 14, s > 0 ? 67.5 : -72.5, s > 0 ? 72.5 : -67.5); }
   for (const [x0, x1, dx] of [[100, 140, 108], [5, 45, 38]]) for (const s of [-1, 1]) { const zi = s * 27.5, zo = s * 67.5, d = [dx, 10, 8]; // ארבע לשכות קטורות
     w.wall(stone, 'x', x0, x1, -10, 8, s > 0 ? 27.5 : -30, s > 0 ? 30 : -27.5, [[(x0 + x1) / 2, 8, 4]]); const xw = x0 === 5 ? 42.5 : 100; w.box(stone, xw, xw + 2.5, -10, 8, Math.min(zi, zo), Math.max(zi, zo)); }
+  // דלתות השער המזרחי על ציר, כדי שייפתחו בתחילת המשחק
+  w.gate = [-1, 1].map(s => { const pv = new T3.Group(); pv.position.set(142.6, 0, s * 5); const leaf = (m, x, h, d, y, z) => { const g = new T3.BoxGeometry(x, h, d), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * d, u.getY(i) * h); const q = new T3.Mesh(g, m); q.position.set(0, y, z); q.castShadow = q.receiveShadow = true; pv.add(q); }; leaf(plate, .4, 20, 4.96, 0, -s * 2.5); for (let i = 0; i < 4; i++) leaf(gold, .62, 3.9, 3.8, -7.4 + i * 4.9, -s * 2.5); const r = new T3.Mesh(new T3.TorusGeometry(.55, .11, 8, 20), gold); r.position.set(.5, -5.2, -s * 4.2); r.rotation.y = PI / 2; pv.add(r); pv.userData.s = s; w.g.add(pv); return pv; });
+  w.setGate = (f) => w.gate.forEach(p => p.rotation.y = -p.userData.s * f * PI / 2 * .97); w.setGate(1);
   // תכולת הלשכות
   for (const [x, z] of [[115, 48], [122, 55], [128, 45]]) { w.cyl(copper, x, -9.2, -7.4, z, 1.2, 1.4, 18, true); for (let i = 0; i < 3; i++) w.rod(M.iron, [x + Math.cos(i * 2.1), -10, z + Math.sin(i * 2.1)], [x + Math.cos(i * 2.1), -9, z + Math.sin(i * 2.1)], .09); flame(w, x, -10, z, 1); }
   for (let i = 0; i < 60; i++) { const r = i % 3, x = 108 + (i / 3 | 0) % 5 * 5.2, z = -40 - ((i / 15 | 0) * 6); w.rod(wood, [x - 2, -9.7 + r * .55, z + (i % 2) * .6], [x + 2, -9.7 + r * .55, z + (i % 2) * .6], .3, 7); }
@@ -327,7 +334,7 @@ function buildTemple() {
   w.zones.push([-98, -76, 6, 99, -50, 50, 'ulam', -86, 24, 0], [-138.5, -98, 6, 46, -10, 10, 'heichal', -130, 9.6, 3], [-159, -138.5, 6, 46, -10, 10, 'kodesh', -143, 13, 2]);
   // לויים, כהנים ועם
   const fig = (x, y, z, r, p = 'down', h = '', rb = 0) => { const k = kohen('k', rb); setPose(k, p, 1); if (h) setHold(k, h); k.position.set(x, y, z); k.rotation.y = r; w.bake(k); w.boxes.push([x - .3, x + .3, y, y + 3.2, z - .3, z + .3]); };
-  for (let i = 0; i < 12; i++) fig(-12.5, -1, 14 + i * 2.2, -PI / 2, 'offer', i % 4 === 3 ? 'trumpet' : 'harp'); for (const [x, z, r] of [[-44, -30, .5], [-32, -30, -2], [-24, -48, 0], [-60, 22, 1.2], [-60, -57, 2]]) fig(x, 0, z, r); for (const [x, z, r] of [[-7, -30, -1.6], [-6, -34, -1.6], [-8, 34, -1.6], [-6, 38, -1.5]]) fig(x, -2.5, z, r, 'down', '', M['robe' + (Math.abs(x | 0) % 4)]); for (const [x, z, r] of [[72, 6, -1.4], [74, 8, -2], [92, -12, -1.6], [54, -14, .4], [110, 8, -1.6]]) fig(x, -10, z, r, 'down', '', M['robe' + (Math.abs(x | 0) % 4)]); for (const [x, z, r] of [[190, -9, -1.5], [178, 14, -1.7], [204, 16, -1.6]]) fig(x, -16, z, r, 'down', '', M['robe' + (Math.abs(x | 0) % 4)]);
+  for (let i = 0; i < 12; i++) fig(-12.5, -1, 14 + i * 2.2, -PI / 2, 'offer', i % 4 === 3 ? 'trumpet' : 'harp'); for (const [x, z, r] of [[-44, -30, .5], [-32, -30, -2], [-24, -48, 0], [-71, 24, 1.2], [-60, -57, 2]]) fig(x, 0, z, r); for (const [x, z, r] of [[-7, -30, -1.6], [-6, -34, -1.6], [-8, 34, -1.6], [-6, 38, -1.5]]) fig(x, -2.5, z, r, 'down', '', M['robe' + (Math.abs(x | 0) % 4)]); for (const [x, z, r] of [[72, 6, -1.4], [74, 8, -2], [92, -12, -1.6], [54, -14, .4], [110, 8, -1.6]]) fig(x, -10, z, r, 'down', '', M['robe' + (Math.abs(x | 0) % 4)]); for (const [x, z, r] of [[190, -9, -1.5], [178, 14, -1.7], [204, 16, -1.6]]) fig(x, -16, z, r, 'down', '', M['robe' + (Math.abs(x | 0) % 4)]);
   w.bounds = [P[0] + 1, P[1] - 1, Q[0] + 1, Q[1] - 1]; w.finish(); return w;
 }
 

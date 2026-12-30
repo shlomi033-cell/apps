@@ -15,13 +15,26 @@ g2p = next(v for v in vars(tts.tts).values() if hasattr(v, 'phonemize'))  # המ
 fix = json.load(open(HERE / 'fix.json', encoding='utf-8'))  # [ביטוי בטקסט, הגייה שגויה, הגייה נכונה]
 was = json.load(open(old / 'ipa.json', encoding='utf-8')) if (old / 'ipa.json').exists() else {}
 ipa, n, total = {}, 0, 0
+
+def cut(p, m=115):  # המודל מאיץ קטעים ארוכים, לכן קוראים משפט אחר משפט. '|' מסמן נשימה
+    p, o = re.sub(r'</?he>', '', p).strip(), []
+    for s in re.split(r'(?<=[.!?])\s+', p):
+        for q in ([s] if len(s) <= m * 1.4 else re.split(r'(?<=[,:;])\s+', s)):
+            if o and len(o[-1]) + len(q) < (m if q is s else m * 1.2): o[-1] += ' ' + q
+            else: o.append(q)
+    return ' | '.join(o)
+
 for k, t in texts.items():
     p = g2p.phonemize(t, 'he')
     for rx, a, b in fix:
-        if re.search(rx, t): p = p.replace(a, b)
-    ipa[k] = p
+        if re.search(rx, t): p = re.sub(a, b, p)
+    ipa[k] = p = cut(p)
     if was.get(k) == p and (old / 'f' / f'{k}.mp3').exists(): continue
-    a, sr = tts.synthesize(p, lang='he', text_is_phonemes=True, silence_duration=.32)
+    bits = []
+    for q in p.split(' | '):
+        a, sr = tts.synthesize(f'<he>{q}</he>', lang='he', text_is_phonemes=True)
+        bits += [a, np.zeros(int(sr * (.34 if q[-1] in '.!?' else .16)), dtype='float32')]
+    a = np.concatenate(bits[:-1])
     if len(a) < sr * .15 or not np.isfinite(a).all(): raise SystemExit(f'empty audio: {t}')
     sf.write('t.wav', a, sr)
     g = min(6, max(-6, -18 - 20 * np.log10(np.sqrt(np.mean(a ** 2)) + 1e-6)))

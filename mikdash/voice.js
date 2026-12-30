@@ -1,24 +1,25 @@
-// דיבור עברי ברור בקול של הדפדפן, וצלילי סביבה קצרים. רמקול אחד לכל האתר
+// דיבור מוקלט, וצלילי סביבה קצרים. רמקול אחד לכל האתר
 const VO = (() => {
-  let on = true, tok = 0, ac = null; try { on = localStorage.getItem('mikdash-voice') !== '0'; } catch {}
-  const mob = /Android|iPhone|iPad/i.test(navigator.userAgent), born = Date.now();
-  const list = () => { try { return speechSynthesis.getVoices().filter(v => /^(he|iw)/i.test(v.lang)); } catch { return []; } };
-  const rank = (v) => (/natural|neural/i.test(v.name) ? 8 : 0) + (/avri|asaf|male|גבר/i.test(v.name) && !/female/i.test(v.name) ? 4 : 0) + (/google|online/i.test(v.name) ? 2 : 0);
-  const voice = () => list().sort((a, b) => rank(b) - rank(a))[0] || null;
-  const NUM = { 'י״ד': 'ארבעה עשר', 'ט״ו': 'חמישה עשר', 'כ״ה': 'עשרים וחמישה', 'כ״א': 'עשרים ואחת', 'ק״נ': 'מאה וחמישים', 'קי״ג': 'מאה שלוש עשרה', 'קי״ח': 'מאה שמונה עשרה', 'רש״י': 'רשי', 'רמב״ם': 'רמבם' };
-  const clean = (t) => String(t).replace(/<[^>]+>/g, ' ').replace(/[\u0591-\u05c7]/g, '').replace(/[\u05d0-\u05ea]+״[\u05d0-\u05ea]/g, m => { for (const k in NUM) if (m.endsWith(k)) return m.slice(0, -k.length) + NUM[k]; return m.replace('״', ''); }).replace(/(^|[\s(])([ולבכהש]?)ה׳/g, '$1$2השם').replace(/([\s(])ר׳/g, '$1רבי').replace(/[׳״"]/g, '').replace(/\s+/g, ' ').trim();
-  const V = { get on() { return on; }, speaking: false, ready: () => !!voice() || mob, missing: () => !voice() && !mob && Date.now() - born > 1500,
-    stop() { tok++; V.speaking = false; try { speechSynthesis.cancel(); } catch {} },
-    say(t) { V.stop(); if (!on || !V.ready()) return; const my = tok, v = voice(), parts = clean(t).match(/[^.!?:]+[.!?:]*/g) || []; // משפט אחר משפט: כרום קוטע קטעים ארוכים
-      setTimeout(() => { const next = () => { if (my !== tok) return; const p = parts.shift(); if (!p) { V.speaking = false; return; } if (!/[\u05d0-\u05ea\d]/.test(p)) return next(); const u = new SpeechSynthesisUtterance(p.trim()); if (v) u.voice = v; u.lang = v ? v.lang : 'he-IL'; u.rate = 1; u.pitch = 1; u.volume = 1; u.onstart = () => { if (my === tok) V.speaking = true; }; u.onend = next; u.onerror = () => { if (my === tok) V.speaking = false; }; V.u = u; speechSynthesis.speak(u); }; next(); }, 80); },
+  let on = true, tok = 0, ac = null, lost = false; try { on = localStorage.getItem('mikdash-voice') !== '0'; } catch {}
+  const SITE = 'https://shlomi033-cell.github.io/apps/mikdash/', ABR = { 'קי״ג': 'מאה ושלוש עשרה', 'קי״ח': 'מאה ושמונה עשרה', 'ק״נ': 'מאה וחמישים', 'י״ד': 'ארבעה עשר', 'ט״ו': 'חמישה עשר', 'כ״ה': 'עשרים וחמישה', 'כ״ד': 'עשרים וארבע', 'כ״א': 'עשרים ואחת', 'הקב״ה': 'הקדוש ברוך הוא', 'א׳ בתשרי': 'אחד בתשרי', '22 ג': 'עשרים ושניים ג', '11 כ': 'אחד עשר כ', '9 פ': 'תשעה פ' },
+    NUM = { 500: 'חמש מאות', 368: 'שלוש מאות שישים ושמונה', 135: 'מאה שלושים וחמש', 50: 'חמישים', 40: 'ארבעים', 32: 'שלושים ושתיים', 30: 'שלושים', 28: 'עשרים ושמונה', 24: 'עשרים וארבע', 16: 'שש עשרה', 4: 'ארבע' };
+  // הטקסט כפי שהוא נאמר. גם ההקלטה וגם האתר עוברים כאן, ולכן המפתח תמיד זהה
+  const clean = (t) => { t = String(t).replace(/<[^>]+>/g, ' ').replace(/ו־(?=\d)/g, 'ו').replace(/־/g, ' ').replace(/[\u0591-\u05c7]/g, '').replace(/ ?NAME,? ?/g, m => m.startsWith(' ') && m.endsWith(' ') ? ' ' : ''); if (t === 'א׳') t = 'אחת'; for (const k in ABR) t = t.replaceAll(k, ABR[k]); return t.replace(/\d+/g, n => NUM[n] || n).replace(/(^|[^א-ת])([ולבכהש]?)ה׳/g, '$1$2השם').replace(/(^|[^א-ת])ר׳/g, '$1רבי').replace(/[׳״"]/g, '').replace(/ +([,.!?])/g, '$1').replace(/([.!?:])\.+/g, '$1').replace(/\s+/g, ' ').trim(); };
+  const key = (t) => { let a = 0xdeadbeef, b = 0x41c6ce57; for (const c of clean(t)) { const n = c.charCodeAt(0); a = Math.imul(a ^ n, 2654435761); b = Math.imul(b ^ n, 1597334677); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+  const V = { clean, key, get on() { return on; }, speaking: false,
+    fixed: ['כמעט!', 'יישר כוח!', 'שלום!', 'כל הכבוד! המסע הושלם.'], // משפטי המשחק הקבועים
+    spot: (s) => [s[1], s[7].w, s[7].r, s[7].s].filter(Boolean).join('. '),
+    stop() { tok++; V.speaking = false; try { V.a?.pause(); } catch {} },
+    // כל קטע הוא קובץ מוקלט בקול של מיכאל (voice/record.py). אותו נגן לכל הקטעים, כדי שגם אייפון ירשה
+    say(...list) { V.stop(); if (!on) return; const my = tok, q = list.flat().filter(Boolean).map(t => `voice/f/${key(t)}.mp3`), a = V.a ||= new Audio(), next = () => { if (my !== tok) return; const f = q.shift(); V.speaking = false; if (!f) return; a.src = f; a.play().catch(() => {}); if (q[0]) new Audio().src = q[0]; };
+      a.onplaying = () => { V.speaking = my === tok; }; a.onended = () => setTimeout(next, 180); a.onerror = () => { lost = true; next(); }; next(); },
     toggle() { on = !on; try { localStorage.setItem('mikdash-voice', on ? '1' : '0'); } catch {} if (!on) V.stop(); V.paint(); return on; },
     paint() { for (const b of document.querySelectorAll('[data-spk]')) { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'השתקה' : 'הפעלת קול'); b.innerHTML = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z" fill="currentColor"/>${on ? '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`; } },
-    hint() { if (!on || !V.missing()) return ''; return /Windows/.test(navigator.userAgent) && !/Edg\//.test(navigator.userAgent) ? `<p class="vh">בדפדפן הזה אין קול עברי. <a href="microsoft-edge:${location.href.split('#')[0]}">פתיחה בדפדפן Edge</a>, שיש בו קול עברי ברור בחינם.</p>` : '<p class="vh">במכשיר הזה אין קול עברי מותקן. אפשר להוסיף אותו בהגדרות השפה.</p>'; },
+    hint: () => on && lost && !/github\.io$|^(localhost|127)/.test(location.hostname) ? `<p class="vh">הקול נשמע <a href="${SITE}" target="_blank" rel="noopener">באתר עצמו</a>.</p>` : '',
     // צעד רגל יחפה: עקב רך ואחריו כף הרגל. בחול הצליל ארוך ומחוספס יותר
     step(left, climb, sand) { if (!on) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const r = ac.sampleRate, n = r * .26 | 0, b = ac.createBuffer(1, n, r), c = b.getChannelData(0), v = .85 + Math.random() * .3, t1 = .075 + Math.random() * .02, k = sand ? .22 : .1; let lo = 0, hi = 0;
       for (let i = 0; i < n; i++) { const t = i / r, w = Math.random() * 2 - 1, u = t - t1; lo += (w - lo) * k; hi += (w - hi) * .3; const heel = Math.min(1, t / .004) * Math.exp(-t / (sand ? .035 : .022)), toe = u > 0 ? Math.min(1, u / .012) * Math.exp(-u / (sand ? .05 : .03)) : 0; c[i] = heel * (lo * 1.5 + Math.sin(t * 2 * Math.PI * 105 * v) * (sand ? .1 : .32)) + toe * hi * (sand ? .5 : .28); }
       const s = ac.createBufferSource(), a = ac.createGain(), p = ac.createStereoPanner?.(); s.buffer = b; s.playbackRate.value = v; a.gain.value = .3 + climb * .16; s.connect(a); if (p) { p.pan.value = left ? -.18 : .18; a.connect(p).connect(ac.destination); } else a.connect(ac.destination); s.start(); } catch {} },
     noise(d, f, g) { if (!on) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), c = b.getChannelData(0); for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * Math.sin(i / n * Math.PI) ** 1.5; const s = ac.createBufferSource(), q = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = .8; a.gain.value = g; s.connect(q).connect(a).connect(ac.destination); s.start(); } catch {} } };
-  try { speechSynthesis.getVoices(); speechSynthesis.addEventListener?.('voiceschanged', () => V.paint()); } catch {}
   document.addEventListener('click', (e) => { if (e.target.closest('[data-spk]')) V.toggle(); }); return V;
 })();

@@ -3,13 +3,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['mikdash/voice/record.py']
+    paths: ['mikdash/voice.js', 'mikdash/content.js', 'mikdash/journeys.js', 'mikdash/voice/record.py', 'mikdash/voice/texts.mjs', 'mikdash/voice/fix.json']
 permissions: {}
 concurrency: mikdash-voice
 jobs:
   record: # הקוד החיצוני רץ כאן, בלי הרשאת כתיבה למאגר
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 120
     permissions: { contents: read }
     steps:
       - uses: actions/checkout@v4
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install blue-onnx==3.1.0 && (command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg))
-      - run: python mikdash/voice/record.py out
+      - run: node mikdash/voice/texts.mjs > texts.json && python mikdash/voice/record.py texts.json mikdash/voice out
       - uses: actions/upload-artifact@v4
         with: { name: voice, path: out, if-no-files-found: error }
   save:
@@ -29,6 +29,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: voice, path: mikdash/voice }
       - run: |
+          # מוחקים הקלטות שהטקסט שלהן כבר לא באתר
+          for f in mikdash/voice/f/*.mp3; do k=$(basename "$f" .mp3); grep -q "\"$k\"" mikdash/voice/ipa.json || rm "$f"; done
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
-          git add mikdash/voice/*.mp3; git diff --cached --quiet && exit 0
-          git commit -m "mikdash: voice samples"; git pull --rebase origin main; git push
+          git add -A mikdash/voice; git diff --cached --quiet && exit 0
+          git commit -m "mikdash: record speech"; git pull --rebase origin main; git push

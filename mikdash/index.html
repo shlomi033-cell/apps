@@ -31,6 +31,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 #bar{position:absolute;top:calc(8px + env(safe-area-inset-top));inset-inline:8px;display:flex;gap:6px;align-items:center}
 #bar button,#tools button{pointer-events:auto;background:#0b2347d9;color:#fff;border-radius:10px;padding:0 13px;font-weight:600;white-space:nowrap}
 #where{flex:1;text-align:center;color:#fff;font:700 19px/1.1 "Frank Ruhl Libre",serif;text-shadow:0 1px 5px #000,0 0 2px #000}
+#where button{background:var(--gold);color:var(--deep);font:700 19px/1.1 "Frank Ruhl Libre",serif;text-shadow:none;max-width:100%;min-height:44px;display:inline-flex;align-items:center;gap:8px;white-space:normal}
+#where i{font:700 16px/24px Georgia,serif;width:26px;height:26px;flex:none;border-radius:50%;background:var(--deep);color:#fff}#where i::before{content:"i"}#where .read i::before{content:"✓"}
+#where button:disabled{background:none;color:#fff;text-shadow:0 1px 5px #000,0 0 2px #000}#where button:disabled i{display:none}.demo #where button{pointer-events:none}
+#where .new:enabled{animation:nw .7s}@keyframes nw{40%{box-shadow:0 0 0 7px #ffd77a90;transform:scale(1.07)}}
+#spots .act i{background:var(--gold);color:var(--deep);border-color:#fff;box-shadow:0 0 0 5px #ffd77a80;animation:nw .5s}
+#spots button{isolation:isolate}#spots .read::after{content:"✓";position:absolute;inset-inline-start:22px;top:0;width:18px;height:18px;border-radius:50%;background:#1f7a3f;color:#fff;font:700 12px/18px Arial}
+#halt{position:absolute;left:22px;bottom:calc(24px + env(safe-area-inset-bottom));width:112px;min-height:50px;border-radius:12px;background:#0b2347d9;color:#fff;font-weight:700;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#stick:not([hidden])~#halt{bottom:calc(148px + env(safe-area-inset-bottom))}#halt.go{background:var(--shani)}
 #stick{position:absolute;left:22px;bottom:calc(24px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;border:2px solid #ffffff90;background:#0b234740}
 #stick i{position:absolute;inset:32px;border-radius:50%;background:#ffffffc0}
 #tools{position:absolute;right:10px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;align-items:stretch}
@@ -41,7 +49,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 #fade{position:fixed;inset:0;z-index:9;background:#0b2347;opacity:0;pointer-events:none;transition:opacity .22s}#fade.on{opacity:1}
 #spots .g i{background:var(--tch);color:#fff;border-color:#fff;font:700 18px/28px Arial;transform:rotate(-90deg)}
 .w{animation:wd .22s both;animation-delay:calc(var(--i)*.07s)}@keyframes wd{from{opacity:0}}
-#bar .spk,#gside .spk{display:grid;place-items:center;padding:0 11px}.spk[aria-pressed=false]{opacity:.72}.vh{background:#fff3cf;border-radius:10px;padding:8px 12px;margin-top:10px!important;font-size:15px}.vh a{color:var(--tch);font-weight:700}
+#bar .spk{display:grid;place-items:center;padding:0 11px}.spk[aria-pressed=false]{opacity:.72}.vh{background:#fff3cf;border-radius:10px;padding:8px 12px;margin-top:10px!important;font-size:15px}.vh a{color:var(--tch);font-weight:700}
 #spots .k i{background:var(--shani);color:#fff;font:700 17px/29px "Frank Ruhl Libre",serif}
 #spots span{color:#fff;font-weight:700;font-size:14px;white-space:nowrap;text-shadow:0 0 4px #000,0 1px 3px #000}
 #sheet{position:fixed;z-index:12;inset-inline:0;bottom:var(--cr);max-height:64vh;overflow:auto;overscroll-behavior:contain;background:var(--shesh);border-top:5px solid var(--tch);border-radius:16px 16px 0 0;padding:16px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px #0006}
@@ -79,6 +87,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 #ghud{display:none}
 .game #ghud{display:block}
 .game #tools,.game #bset,.game #where,.game #spots,.game #tip{display:none!important}
+.game #bar .spk{position:absolute;top:50px;inset-inline-end:0}
 #ghud .top{position:absolute;top:calc(8px + env(safe-area-inset-top));inset-inline:96px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;background:#0b2347d9;border-radius:10px;padding:5px 12px;min-height:44px}
 #gname2{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #gdots{display:flex;gap:4px;flex:none}#gdots i{width:11px;height:11px;border-radius:50%;background:#ffffff40}#gdots .on{background:var(--gold)}#gdots .now{background:#fff;outline:2px solid var(--gold)}
@@ -86,7 +95,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 #gnav{position:absolute;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:#fff;font-weight:700;text-shadow:0 0 5px #000,0 1px 3px #000;white-space:nowrap}
 #garrow{width:58px;height:58px;filter:drop-shadow(0 2px 4px #0009)}
 #gside{position:absolute;right:10px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#gside button{pointer-events:auto;border-radius:12px;padding:0 15px;min-height:50px;font-weight:700;background:var(--gold);color:var(--deep)}#gside #gmute,#gside #gview{background:#0b2347d9;color:#fff}
+#gside button{pointer-events:auto;border-radius:12px;padding:0 15px;min-height:50px;font-weight:700;background:var(--gold);color:var(--deep)}#gside #gview{background:#0b2347d9;color:#fff}
 #gpress{position:absolute;left:50%;top:60%;transform:translateX(-50%);pointer-events:auto;background:var(--gold);color:var(--deep);border:3px solid #fff;border-radius:99px;font:700 23px "Frank Ruhl Libre",serif;padding:10px 26px;white-space:nowrap;animation:pls 1s ease-in-out infinite alternate}@keyframes pls{to{transform:translateX(-50%) scale(1.07)}}
 #cine{display:none}.cine #cine{display:block;position:fixed;inset:0 0 var(--cr);z-index:11;pointer-events:none;border:solid var(--deep);border-width:9vh 0;color:#fff}.cine #hud{visibility:hidden}
 #gtitle{position:absolute;bottom:-7vh;inset-inline:16px;text-align:center;font:900 clamp(28px,5vw,46px)/1.1 "Frank Ruhl Libre",serif;text-shadow:0 2px 10px #000,0 0 4px #000}
@@ -120,26 +129,27 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 </main>
 <div id="hud" hidden>
   <div id="spots"></div>
-  <div id="bar"><button id="bhome">יציאה</button><div id="where" aria-live="polite"></div><button data-spk class="spk"></button><button id="bset">הגדרות</button></div>
+  <div id="bar"><button id="bhome">יציאה</button><div id="where"><button disabled><i aria-hidden="true"></i><span aria-live="polite"></span></button></div><button data-spk class="spk"></button><button id="bset">הגדרות</button></div>
   <div id="stick" aria-hidden="true"><i></i></div>
+  <button id="halt">אחורה</button>
   <div id="tools"><button id="bkohen">מפגש עם כהן</button><button id="bplaces">לאן נכנסים?</button></div>
   <div id="tip"></div>
   <div id="ghud"><div class="top"><span id="gname2"></span><span id="gdots" role="img"></span><span class="p"><span id="gpts">0</span> נק׳</span></div>
     <div id="gnav"><svg id="garrow" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4 52 50 30 39 8 50Z" fill="#ffd77a" stroke="#ad1f2d" stroke-width="4" stroke-linejoin="round"/></svg><span id="gto"></span></div>
-    <div id="gside"><button id="grun" aria-pressed="false">לרוץ</button><button id="gview">לראות אותי</button><button id="gtake">קחו אותי לשם</button><button id="gmute" data-spk class="spk"></button></div><button id="gpress" hidden>לפתוח את הקופסה</button><div id="gtoast" role="status" hidden></div></div>
+    <div id="gside"><button id="grun" aria-pressed="false">לרוץ</button><button id="gview">לראות אותי</button><button id="gtake">קחו אותי לשם</button></div><button id="gpress" hidden>לפתוח את הקופסה</button><div id="gtoast" role="status" hidden></div></div>
 </div>
 <div id="cine"><b id="gtitle"></b><button id="gskip" hidden>דילוג</button></div>
-<footer id="credit"><span>האתר נבנה על ידי <b>שלומי אלנקרי</b></span><span>גרסה <span dir="ltr" id="ver">V1.0</span></span></footer>
+<footer id="credit"><span>האתר נבנה על ידי <b>שלומי אלנקרי</b></span><span>גרסה <span dir="ltr" id="ver">V1.1</span></span></footer>
 <div id="fade"></div>
 <div id="print"></div>
 <section id="sheet" hidden aria-live="polite"></section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-<script src="content.js?v=1.0"></script>
-<script src="voice.js?v=1.0"></script>
-<script src="world.js?v=1.0"></script>
-<script src="journeys.js?v=1.0"></script>
-<script src="figures.js?v=1.0"></script>
-<script src="game.js?v=1.0"></script>
-<script src="app.js?v=1.0"></script>
+<script src="content.js?v=1.1"></script>
+<script src="voice.js?v=1.1"></script>
+<script src="world.js?v=1.1"></script>
+<script src="journeys.js?v=1.1"></script>
+<script src="figures.js?v=1.1"></script>
+<script src="game.js?v=1.1"></script>
+<script src="app.js?v=1.1"></script>
 </body>
 </html>

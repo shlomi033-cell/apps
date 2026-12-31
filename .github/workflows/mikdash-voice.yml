@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['mikdash/voice.js', 'mikdash/content.js', 'mikdash/journeys.js', 'mikdash/voice/record.py', 'mikdash/voice/texts.mjs', 'mikdash/voice/fix.json', 'mikdash/voice/words.json']
+    paths: ['mikdash/voice.js', 'mikdash/content.js', 'mikdash/journeys.js', 'mikdash/voice/record.py', 'mikdash/voice/texts.mjs', 'mikdash/voice/fix.json', 'mikdash/voice/words.json', 'mikdash/voice/listen.py']
 permissions: {}
 concurrency: mikdash-voice
 jobs:
@@ -16,7 +16,7 @@ jobs:
         with: { ref: main, persist-credentials: false } # לא העותק של ה-push: ריצה שחיכתה בתור הייתה מתנגשת בקודמת
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install blue-onnx==3.1.0 && (command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg))
+      - run: pip install blue-onnx==3.1.0 faster-whisper==1.1.1 requests && (command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg))
       - run: node mikdash/voice/texts.mjs > texts.json && python mikdash/voice/record.py texts.json mikdash/voice out
       - uses: actions/upload-artifact@v4
         with: { name: voice, path: out, if-no-files-found: error }

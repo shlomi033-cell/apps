@@ -1,14 +1,14 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>בדיקת הגייה</title>
 <style>body{font:18px/1.5 Arial,sans-serif;max-width:760px;margin:0 auto;padding:14px 14px 90px;color:#0b2347}li{list-style:none;border-bottom:1px solid #ccd6e6;padding:10px 0}ul{padding:0}button{font:700 16px Arial;min-height:44px;border:0;border-radius:10px;padding:0 14px;background:#123c78;color:#fff;margin-inline-end:6px}.w{background:none;color:#0b2347;font:18px Arial;min-height:36px;padding:0 4px;margin:0}.w.bad{background:#ad1f2d;color:#fff}small{color:#56657d;display:block}#bar{position:fixed;inset:auto 0 0;background:#fff;border-top:2px solid #123c78;padding:10px;text-align:center}</style>
-<h1>בדיקת הגייה</h1><p>לחצו "לשמוע". אם מילה נשמעת לא נכון, לחצו עליה. בסוף "להעתיק רשימה" ולהדביק לקלוד. המשפטים החשודים ביותר מופיעים קודם.</p><ul id="l"></ul>
+<h1>בדיקת הגייה</h1><p>לחצו "לשמוע". אם מילה נשמעת לא נכון, לחצו עליה. בסוף "להעתיק רשימה" ולהדביק לקלוד. קודם מופיעים המשפטים שהמחשב לא זיהה בוודאות, ומתחתם כתוב מה הוא שמע. משפט בלי שורה כזו זוהה כתקין.</p><ul id="l"></ul>
 <div id="bar"><button id="more">עוד 30</button><button id="copy">להעתיק רשימה (<span id="n">0</span>)</button></div>
 <script>
 const KEY='mikdash-check';let bad={};try{bad=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 const $=s=>document.querySelector(s),a=new Audio(),get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
 Promise.all([get('texts.json'),get('check.json')]).then(([t,c])=>{const ks=Object.keys(t).sort((x,y)=>(c[x]?.[0]??1)-(c[y]?.[0]??1));let i=0;
-const count=()=>$('#n').textContent=Object.values(bad).reduce((s,b)=>s+b.length,0),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(bad))}catch{}count()};
+const count=()=>$('#n').textContent=Object.values(bad).reduce((s,b)=>s+b.length,0),lab=$('#copy').innerHTML,save=()=>{$('#copy').innerHTML=lab;try{localStorage.setItem(KEY,JSON.stringify(bad))}catch{}count()};
 const more=()=>{for(const k of ks.slice(i,i+=30)){const li=document.createElement('li'),p=document.createElement('button');p.textContent='לשמוע';p.onclick=()=>{a.src=`f/${k}.mp3`;a.play()};li.append(p);
 t[k].split(' ').forEach((w,n)=>{const b=document.createElement('button');b.className='w'+(bad[k]?.includes(n)?' bad':'');b.textContent=w;b.onclick=()=>{const s=new Set(bad[k]);s.has(n)?s.delete(n):s.add(n);s.size?bad[k]=[...s]:delete bad[k];b.classList.toggle('bad');save()};li.append(b)});
-if(c[k]&&c[k][0]<.9){const s=document.createElement('small');s.textContent='המחשב שמע: '+c[k][1];li.append(s)}$('#l').append(li)}$('#more').hidden=i>=ks.length};more();count();$('#more').onclick=more;
+if(c[k]&&c[k][0]<1){const s=document.createElement('small');s.textContent='המחשב שמע: '+c[k][1];li.append(s)}$('#l').append(li)}$('#more').hidden=i>=ks.length};more();count();$('#more').onclick=more;
 $('#copy').onclick=async()=>{const s='מילים שנשמעות לא נכון:\n'+Object.entries(bad).filter(([k])=>t[k]).map(([k,b])=>{const w=t[k].split(' ');return b.map(n=>`"${w[n]}" בתוך: ${w.slice(Math.max(0,n-3),n+4).join(' ')}`).join('\n')}).join('\n');try{await navigator.clipboard.writeText(s);$('#copy').textContent='הועתק!'}catch{prompt('להעתיק:',s)}};});
 </script></html>

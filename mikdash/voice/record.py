@@ -1,6 +1,6 @@
 # מקליט את כל הדיבור באתר המקדש בקולו של מיכאל, עם BlueTTS (MIT). רץ ב-GitHub Actions.
 # python record.py <texts.json> <תיקיית הקיים> <פלט>. מוקלט רק מה שחדש או שהגייתו השתנתה.
-import json, re, subprocess, sys
+import json, re, subprocess, sys, time
 from pathlib import Path
 import numpy as np, soundfile as sf
 from huggingface_hub import snapshot_download
@@ -16,7 +16,7 @@ g2p = next(v for v in vars(tts.tts).values() if hasattr(v, 'phonemize'))  # המ
 fix = json.load(open(HERE / 'fix.json', encoding='utf-8'))  # [ביטוי בטקסט, הגייה שגויה, הגייה נכונה]
 was = json.load(open(old / 'ipa.json', encoding='utf-8')) if (old / 'ipa.json').exists() else {}
 heard = json.load(open(old / 'check.json', encoding='utf-8')) if (old / 'check.json').exists() else {}
-ipa, n, total = {}, 0, 0
+ipa, n, total, t0 = {}, 0, 0, time.time()
 
 WORDS = {tuple(k.split()): v.split() for k, v in json.load(open(HERE / 'words.json', encoding='utf-8')).items()}  # [מילה או צירוף] ← הגייה קבועה
 def words(t, p):  # מילון ההגייה: מחליף מילה שלמה, והצירוף הארוך קודם
@@ -50,24 +50,27 @@ for k, t in texts.items():
     for rx, a, b in fix:
         if re.search(rx, t): p = re.sub(a, b, p)
     ipa[k] = p = cut(words(t, p))
-    short, picked = len(t.split()) <= 4, p + ' #'  # '#': קטע קצר שכבר נבחר מכמה ניסיונות
+    few, picked = len(t.split()) <= 4, p + ' #'  # '#': כבר נבחר מכמה ניסיונות
+    bad = k in heard and score(t, heard[k][1]) < 1
     if (old / 'f' / f'{k}.mp3').exists():
         if was.get(k) == picked: ipa[k] = picked; continue
-        if was.get(k) == p and not (short and k in heard and score(t, heard[k][1]) < 1): continue
-    best = None
-    for speed in ((1, .9, 1, .85, .9, 1) if short else (1,)):  # המודל בולע לפעמים הברה בקטע קצר, לכן בוחרים את הניסיון שנשמע נכון
-        bits = []
-        for q in p.split(' | '):
+        if was.get(k) == p and not bad: continue
+    careful = few or bad or k in heard  # משפט שתוקן, קצר או חשוד: המודל בולע לפעמים אות, לכן שומעים כל ניסיון ובוחרים את הנכון
+    T, bits, at = t.split(), [], 0
+    aligned = len(T) == len(p.replace(' | ', ' ').split())
+    for q in p.split(' | '):
+        said = ' '.join(T[at:at + len(q.split())]) if aligned else None; at += len(q.split()); best = None
+        for speed in ((1, .92, 1, .87, .92) if careful and said and time.time() - t0 < 5400 else (1,)):
             a, sr = tts.synthesize(f'<he>{q}</he>', lang='he', text_is_phonemes=True, speed=speed)
-            bits += [a, np.zeros(int(sr * (.34 if q[-1] in '.!?' else .16)), dtype='float32')]
-        a = np.concatenate(bits[:-1])
-        if len(a) < sr * .15 or not np.isfinite(a).all(): raise SystemExit(f'empty audio: {t}')
-        sf.write('t.wav', a, sr)
-        if not short: break
-        h = hear('t.wav'); s = score(t, h)
-        if best is None or s > best[0]: best = (s, a, h)
-        if s == 1: break
-    if short: s, a, h = best; ipa[k] = picked; sf.write('t.wav', a, sr); print('short', s, t, '>>', h, flush=True)
+            if len(a) < sr * .1 or not np.isfinite(a).all(): raise SystemExit(f'empty audio: {t}')
+            if not (careful and said): best = (1, a, ''); break
+            sf.write('t.wav', a, sr); h = hear('t.wav'); s = score(said, h)
+            if best is None or s > best[0]: best = (s, a, h)
+            if s == 1: break
+        if best[0] < 1: print('unsure', best[0], said, '>>', best[2], flush=True)
+        bits += [best[1], np.zeros(int(sr * (.34 if q[-1] in '.!?' else .16)), dtype='float32')]
+    if careful: ipa[k] = picked
+    a = np.concatenate(bits[:-1]); sf.write('t.wav', a, sr)
     g = min(6, max(-6, -18 - 20 * np.log10(np.sqrt(np.mean(a ** 2)) + 1e-6)))
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', 't.wav', '-af', f'volume={g:.1f}dB,alimiter=limit=0.9', '-ar', '32000', '-ac', '1', '-b:a', '56k', str(out / 'f' / f'{k}.mp3')], check=True)
     n += 1; total += len(a) / sr

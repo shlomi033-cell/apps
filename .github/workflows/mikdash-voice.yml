@@ -9,7 +9,7 @@ concurrency: mikdash-voice
 jobs:
   record: # הקוד החיצוני רץ כאן, בלי הרשאת כתיבה למאגר
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 170
     permissions: { contents: read }
     steps:
       - uses: actions/checkout@v4

@@ -43,7 +43,7 @@ function brocade(cols, cherub) {
   };
 }
 const TCH = '#1f4f9e', ARG = '#6d1f5e', SHA = '#a81f2b';
-const M = {};
+const M = {}, HQV = document.querySelector('script[src^="world.js"]')?.src.split('v=')[1] || '';
 function makeMats() {
   const S = (o) => new T3.MeshStandardMaterial(o);
   const goldPlate = tex(256, 256, (g, w, h) => { g.fillStyle = '#ffdc86'; g.fillRect(0, 0, w, h); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = `rgba(${rnd() > .5 ? '255,235,170' : '150,95,20'},${rnd() * .18})`; g.fillRect(i * 64, j * 64, 64, 64); g.strokeStyle = 'rgba(110,65,10,.75)'; g.lineWidth = 2; g.strokeRect(i * 64, j * 64, 64, 64); g.strokeStyle = 'rgba(255,245,200,.7)'; g.strokeRect(i * 64 + 4, j * 64 + 4, 56, 56); g.fillStyle = 'rgba(120,70,10,.7)'; for (const [a, b] of [[8, 8], [56, 8], [8, 56], [56, 56]]) g.fillRect(i * 64 + a - 1, j * 64 + b - 1, 3, 3); } });
@@ -64,17 +64,31 @@ function makeMats() {
   M.red = S({ color: '#b3242b', roughness: .8 }); M.linen = S({ color: '#f6f3ea', roughness: .95, side: 2 }); M.skin = S({ color: '#c08a63', roughness: .8 });
   M.beard = S({ color: '#3c2c20', roughness: 1 }); M.sash = S({ map: tex(64, 64, (g) => { [TCH, ARG, SHA, '#f0eadb'].forEach((c, i) => { g.fillStyle = c; g.fillRect(i * 16, 0, 16, 64); }); }, 6, 1), roughness: .9 });
   M.blue = S({ color: TCH, roughness: .85 }); M.purple = S({ color: ARG, roughness: .85 });
-  M.par = S({ map: tex(512, 512, brocade([TCH, ARG, SHA, ARG], 1)), roughness: .85, side: 2 });
-  M.mas = S({ map: tex(512, 512, brocade([TCH, SHA, ARG, '#d9d2bf'], 0)), roughness: .88, side: 2 });
+  M.par = S({ map: tex(512, 512, brocade([TCH, ARG, '#8f2632', ARG], 1)), roughness: .85, side: 2 });
+  M.mas = S({ map: tex(512, 512, brocade([TCH, '#8f2632', ARG, '#d9d2bf'], 0)), roughness: .88, side: 2 });
   M.rams = S({ color: '#9c4131', roughness: .95, side: 2 }); M.goats = S({ color: '#4b4038', roughness: 1, side: 2 }); M.tachash = S({ map: tex(256, 256, (g, w, h) => { g.fillStyle = '#5a6d86'; g.fillRect(0, 0, w, h); for (let i = 0; i < 500; i++) { g.fillStyle = ['rgba(40,60,100,.25)', 'rgba(170,140,90,.25)', 'rgba(120,70,90,.25)', 'rgba(210,215,220,.2)'][i % 4]; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 6 + rnd() * 9, 4 + rnd() * 5, rnd() * 3, 0, 7); g.fill(); } }), roughness: .8, side: 2 }); M.tachash.map.repeat.set(1 / 5, 1 / 5);
   M.sand = S({ map: tex(512, 512, (g, w, h) => { g.fillStyle = '#d4ac74'; g.fillRect(0, 0, w, h); noise(g, w, h, 6000, .22, 1); noise(g, w, h, 5000, .22); }), roughness: 1 }); M.sand.map.repeat.set(1 / 24, 1 / 24);
-  M.hill = S({ color: '#8f8a5c', roughness: 1, flatShading: true }); M.rock = S({ color: '#a8795a', roughness: 1, flatShading: true });
+  M.hill = S({ color: '#8f8a5c', roughness: 1, flatShading: true }); M.tree = S({ vertexColors: true, roughness: 1 }); M.rock = S({ color: '#a8795a', roughness: 1, flatShading: true });
   M.water = S({ color: '#4d8fa8', roughness: .08, metalness: .2, transparent: true, opacity: .85 }); M.bread = S({ color: '#c98d48', roughness: .9 }); M.loaf = S({ color: '#94714c', roughness: 1 }); M.seam = S({ color: '#a99c84', roughness: 1 });
   M.wool = S({ color: '#efe9dc', roughness: 1 }); M.dark = S({ color: '#2f2a26', roughness: 1 }); M.brown = S({ color: '#7a4a2a', roughness: .95 }); M.ash = S({ color: '#8d8983', roughness: 1 }); M.salt = S({ color: '#ffffff', roughness: 1 }); M.ember = new T3.MeshBasicMaterial({ color: '#ff7a22' });
   M.robe0 = S({ color: '#8b6a48', roughness: .95 }); M.robe1 = S({ color: '#5d7286', roughness: .95 }); M.robe2 = S({ color: '#b59a6c', roughness: .95 }); M.robe3 = S({ color: '#7b4a42', roughness: .95 });
   M.clay = S({ color: '#b5673e', roughness: .9 });
   for (const [n, b] of [['stone', .11], ['pave', .09], ['wave', .06], ['plate', .035], ['wood', .05], ['lime', .06], ['par', .02], ['mas', .02], ['sand', .08]]) { M[n].bumpMap = M[n].map; M[n].bumpScale = b; } // עומק לאבן ולזהב
   const st = ['#b3202c', '#2b8f58', '#d8e6e2', '#c43c2f', '#2348a8', '#e7e7ee', '#7ac0c9', '#8a8f98', '#7c4bb0', '#3fa7b5', '#20242c', '#6fb04a']; st.forEach((c, i) => M['gem' + i] = S({ color: c, roughness: .15, metalness: .1, emissive: c, emissiveIntensity: .25 }));
+}
+
+// מרקמים מצילום (Poly Haven, CC0), נטענים ברקע ברמות "רגיל" ו"גבוה". עד אז, וב"חסכוני", נשארים המצוירים
+const HQ = { stone: [32, 9, .5, .35], pave: [12, 3.4, .45, .3], lime: [11, 3, .25, .2], sand: [14, 4, .3, .5], wood: [4, 0], rock: [0, 0], hill: [0, 9, .5, .9], plate: [0, 1.7, .1, .16], marble: [0, 2.2, .16, .2], wave: [0, 5, .16, .22], floor: [0, 3, .14, .2] }; // [אמות לתמונה, חזרות פירוט, עוצמה, גיוון רחב]
+let hqOn = false;
+function hqMats(done) {
+  if (hqOn) return; hqOn = true; const L = new T3.TextureLoader(), get = (n, col) => new Promise((ok) => L.load(`tex/${n}.webp?v=${HQV}`, (t) => { t.wrapS = t.wrapT = T3.RepeatWrapping; t.anisotropy = 8; if (col) t.colorSpace = T3.SRGBColorSpace; ok(t); }, null, () => ok(null)));
+  get('det').then((det) => Object.entries(HQ).forEach(async ([n, [a, k, f, wide]]) => {
+    const m = M[n]; if (a || n === 'rock' || n === 'hill') {
+      const [c, b] = await Promise.all([get(n, 1), get(n + '_n')]); if (!c || !b) return; for (const t of [c, b]) n === 'rock' ? t.repeat.set(5, 1.4) : n === 'hill' ? t.repeat.set(24, 24) : t.repeat.set(1 / a, 1 / a);
+      m.map = c; m.normalMap = b; m.bumpMap = null; m.color.set('#fff'); m.flatShading = false; }
+    if (k && det) m.onBeforeCompile = (s) => { s.uniforms.uDet = { value: det }; s.fragmentShader = 'uniform sampler2D uDet;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\nvec4 dt=texture2D(uDet,vMapUv*${k.toFixed(2)});diffuseColor.rgb*=(1.+(dt.r-.5)*${(f * 2).toFixed(2)})*(1.+(texture2D(uDet,vMapUv*.137).g-.5)*${(wide * 2).toFixed(2)});`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(1.+(dt.g-.5)*.8),.04,1.);'); };
+    m.customProgramCacheKey = () => 'hq' + n; m.needsUpdate = true; done?.();
+  }));
 }
 
 /* ---------- עולם ---------- */
@@ -223,6 +237,17 @@ function animal(kind) {
   if (!wool && !bull) a(M.hair3, new T3.ConeGeometry(.05, .24, 10), 0, 1.44, 1.42, 1, 1, 1, PI); a(coat, B, 0, bull ? .95 : 1.25, -.95, .05, bull ? .5 : .16, .06); const y = a(M.red, new T3.TorusGeometry(.15, .045, 10, 20), 0, 1.98, 1.02); y.rotation.x = PI / 2; y.visible = false; g.userData.yarn = y; return g;
 }
 
+// עצי זית וברוש על ההרים, השלמה. עץ אחד משוכפל, ולכן כמעט בלי עומס
+function trees(w) {
+  let s = 11; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, hill = w.b.get(M.hill), ray = new T3.Raycaster(), g0 = new T3.BufferGeometry(); g0.setAttribute('position', new T3.Float32BufferAttribute(hill.p, 3)); g0.setIndex(hill.i); const land = new T3.Mesh(g0, new T3.MeshBasicMaterial({ side: 2 }));
+  const kind = (parts) => { const P = [], N = [], C = [], c = new T3.Color(); for (const [col, g, x, y, z, a, b, d, rough] of parts) { const q = g.index ? g.toNonIndexed() : g, p = q.attributes.position; for (let i = 0; i < p.count; i++) { const f = 1 + rough * Math.sin(p.getX(i) * 7 + x) * Math.sin(p.getY(i) * 6 + y * 3) * Math.cos(p.getZ(i) * 8), X = p.getX(i) * f, Y = p.getY(i) * f, Z = p.getZ(i) * f, l = Math.hypot(X, Y, Z) || 1; P.push(x + X * a, y + Y * b, z + Z * d); N.push(X / l, Y / l, Z / l); c.set(col).multiplyScalar(rough ? .62 + .5 * (Y + 1) / 2 + .12 * Math.sin(X * 19 + Z * 23) : 1); C.push(c.r, c.g, c.b); } } const g = new T3.BufferGeometry(); for (const [n, v] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(n, new T3.Float32BufferAttribute(v, 3)); return g; };
+  const ball = () => new T3.IcosahedronGeometry(1, 2), trunk = (h) => ['#5b4a36', new T3.CylinderGeometry(.3, .5, h, 6), 0, h / 2 - .8, 0, 1, 1, 1, 0], olive = '#6f7a4e', cyp = '#3d5233';
+  for (const [g, n, size] of [[kind([trunk(5), [olive, ball(), 0, 6.2, 0, 3.4, 2.5, 3.2, .3], [olive, ball(), 2.1, 5.2, 1, 2.3, 1.8, 2.2, .3], [olive, ball(), -1.9, 5.4, -1.2, 2.4, 1.9, 2.4, .3]]), 1500, 1], [kind([trunk(3), [cyp, ball(), 0, 9, 0, 1.7, 8, 1.7, .22]]), 260, 1]]) {
+    const m = new T3.InstancedMesh(g, M.tree, n), o = new T3.Object3D(); let i = 0; for (let t = 0; i < n && t < n * 6; t++) { const grove = Math.floor(R() * 60) * 2.399, a = grove + (R() + R() - 1) * .28, r = 350 + 560 * R() ** 1.4, x = -5 + Math.cos(a) * r, z = 87 - Math.sin(a) * r; ray.set(new T3.Vector3(x, 500, z), new T3.Vector3(0, -1, 0)); if (Math.abs(x + 5) < 262 && Math.abs(z - 87.5) < 262) continue; const h = ray.intersectObject(land)[0]; if (!h) continue; o.position.set(x, h.point.y - .3, z); o.rotation.y = R() * 6; const k = size * (.75 + R() * .7); o.scale.set(k, k * (.85 + R() * .3), k); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i++, new T3.Color().setHSL(.2 + R() * .06, .12, .78 + R() * .2)); }
+    m.count = i; m.frustumCulled = false; w.g.add(m);
+  }
+}
+
 /* ================= המקדש ================= */
 function buildTemple() {
   const w = new World(), { stone, pave, floor, wave, marble, plate, gold, copper, lime, wood, linen } = M;
@@ -230,6 +255,7 @@ function buildTemple() {
   // סביבה והר הבית
   w.box(pave, P[0], P[1], -30, -16, Q[0], Q[1]);
   for (const [a, h] of [[0, 1]]) { const g = new T3.RingGeometry(330, 1500, 90, 9), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), r = Math.hypot(x, y); p.setZ(i, -42 + Math.min(1, (r - 330) / 300) * (30 + 34 * Math.sin(Math.atan2(y, x) * 5 + 1) + 22 * Math.sin(Math.atan2(y, x) * 11)) + (x > 380 ? 26 : 0)); } g.computeVertexNormals(); w.geo(M.hill, g, -5, 0, 87, 0, -PI / 2); }
+  trees(w);
   w.wall(stone, 'x', P[0] - 5, P[1] + 5, -44, 4, Q[0] - 5, Q[0], [[-20, 10, 4, -16]]); w.wall(stone, 'x', P[0] - 5, P[1] + 5, -44, 4, Q[1], Q[1] + 5, [[-40, 10, 4, -16], [40, 10, 4, -16]]);
   w.wall(stone, 'z', Q[0], Q[1], -44, 4, P[0] - 5, P[0], [[0, 10, 4, -16]]); w.wall(stone, 'z', Q[0], Q[1], -44, -6, P[1], P[1] + 5, [[0, 10, -6, -16]]);
   for (const x of [-20]) w.box(wood, x - 5, x + 5, -16, 4, Q[0] - 3, Q[0] - 2); for (const x of [-40, 40]) w.box(plate, x - 5, x + 5, -16, 4, Q[1] + 2, Q[1] + 3); w.box(plate, P[0] - 3, P[0] - 2, -16, 4, -5, 5); w.box(plate, P[1] + 2, P[1] + 3, -16, -6, -5, 5);

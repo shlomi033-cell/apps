@@ -169,7 +169,7 @@ const TOOLS = {
   coverT: (I, m) => TOOLS.coverP(I, m, M.tchelet, [1.25, 2.06, 1.4]),
   massa: (I, m) => { const g = I('massa', [1.09, 1.5, -2.2], {}); m(g, M.tchelet, new T3.BoxGeometry(2.6, 1.45, 1.62), 0, .55); m(g, M.tchelet, new T3.CylinderGeometry(.55, .95, .62, 24), 0, 1.5, 0, 0, 0, 0, 1.25, 1, .62); for (const s of [-1, 1]) m(g, M.gold, new T3.CylinderGeometry(.06, .06, 6.4, 12), s * 1.42, 1.18, 0, PI / 2); for (const s of [-1, 1]) for (const z of [-.6, .6]) m(g, M.gold, new T3.TorusGeometry(.11, .03, 8, 16), s * 1.36, 1.18, z); },
   // חצוצרת כסף ישרה
-  trumpet: (I, m) => { const g = I('tr', [0, 2.98, .24], { R: [-.02, -.03, .22], L: [.02, -.03, .5] }); g.userData.x = PI / 2 - .12; m(g, M.silver, TG.t1 ||= turn([[.03, 0], [.018, .03], [.018, .75], [.03, .9], [.075, 1.05], [.13, 1.12], [.12, 1.12], [.06, 1.03], [.012, .85]], 22)); },
+  trumpet: (I, m) => { const g = I('tr', [0, 2.86, .25], { R: [-.02, -.03, .22], L: [.02, -.03, .5] }); g.userData.x = PI / 2 - .12; m(g, M.silver, TG.t1 ||= turn([[.03, 0], [.018, .03], [.018, .75], [.03, .9], [.075, 1.05], [.13, 1.12], [.12, 1.12], [.06, 1.03], [.012, .85]], 22)); },
 };
 TOOLS.jar = TOOLS.lamps;
 function toolMats() {

@@ -186,7 +186,8 @@ function menorah(w, x, y, z, steps = 0) { // 18 טפחים = 3 אמות. הנר�
   flo(0, 3.6, 1.15); cup(0, 5.2, 1.15); knob(0, 5.9, .125); flo(0, 6.7, 1.1);
   [[8.5, 6], [10.5, 4], [12.5, 2]].forEach(([h, rx]) => { knob(0, h, .13); for (const sg of [-1, 1]) { const pts = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * PI / 2; pts.push(new T3.Vector3(...at(sg * rx * t * Math.sin(a), h + (15 - h) * (1 - Math.cos(a))))); } mt(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), 24, .062, 10)); } });
   const lamps = []; for (let i = -3; i <= 3; i++) { const d = i * 2 * t; w.rod(G, at(d, 14.9), at(d, 18), .055, 10); cup(d, 15.2); cup(d, 15.85); cup(d, 16.5); knob(d, 17); flo(d, 17.5); const p = at(d, 18); lathe(w, G, ...p, [[.03, -.03], [.09, 0], [.135, .06], [.14, .095], [.12, .09], [.05, .05]], 18); if (i) w.rod(G, [p[0], p[1] + .07, p[2]], at(d - Math.sign(i) * .17, 18.55), .03, 8); lamps.push(flame(w, p[0], p[1] + .07, p[2] + Math.sign(i) * .09, .32, 'lamp')); } // פי כל נר אל האמצעי
-  if (steps) for (let i = 0; i < 3; i++) w.box(M.marble, x + (i ? 1.12 + .42 * i : .62), x + 1.54 + .42 * i, y, y + .28 * (3 - i), z - 1.15, z + 1.15); // אבן ובה שלוש מעלות. הכהן עומד על העליונה
+  if (steps === 2) w.box(M.wood, x + .62, x + 1.54, y, y + .84, z - 1.15, z + 1.15); // במשכן: המעלה שלפני המנורה (רש״י במדבר ח,ב). החומר והמידה השלמה
+  if (steps === 1) for (let i = 0; i < 3; i++) w.box(M.marble, x + (i ? 1.12 + .42 * i : .62), x + 1.54 + .42 * i, y, y + .28 * (3 - i), z - 1.15, z + 1.15); // אבן ובה שלוש מעלות. הכהן עומד על העליונה
   w.boxes.push([x - .35, x + .35, y, y + 3, z - 1.05, z + 1.05]); w.lamps = lamps;
 }
 // חלה בצורת תיבה פרוצה: תחתית ושתי דפנות מקופלות, קצוות מעוגלים
@@ -416,7 +417,7 @@ function buildMishkan() {
   // מסך הפתח על חמישה עמודים, פרוכת על ארבעה
   for (let i = 0; i < 5; i++) { const z = -4.7 + i * 2.35; w.box(copper, -49.9, -49.1, 0, .6, z - .35, z + .35, false); w.cyl(gold, -49.5, .6, 9.9, z, .2, .2, 12, true); w.cyl(gold, -49.5, 9.3, 9.7, z, .32, .25, 12); } w.drape(M.mas, -49.95, -5, 1, 10, .1, 9.6, .33, [-50, 1.2, 6.5], [-45, 1.4, 0], [-52.6, 1.17, 0]);
   for (let i = 0; i < 4; i++) { const z = -4.4 + i * 2.2; w.box(silver, -70.75, -70.05, 0, .6, z - .3, z + .3, false); w.cyl(gold, -70.4, .6, 9.9, z, .17, .17, 12, true); } w.drape(M.par, -70, -5, 1, 10, .05, 9.9, .7, [-70, 3.5, 4.4], [-67, .9, 0], [-72, 3.3, 0]);
-  menorah(w, -64, 0, 2.5); shulchan(w, -64, 0, -2.5); goldAltar(w, -60, 0, 0); const A = new World(); ark(A, -75, 0, 0); A.finish(); w.g.add(A.g); w.boxes.push([-75.75, -74.25, 0, 1.7, -1.25, 1.25]); w.cyl(M.clay, -72.6, 0, .8, -3.6, .2, .3, 12); w.rod(wood, [-73.4, .1, -4.6], [-73.4, 3, -4.75], .05); for (let i = 0; i < 6; i++) w.sph(M.wool, -73.4 + (i % 2 ? .1 : -.1), 1.9 + i * .18, -4.72, .07, 6);
+  menorah(w, -64, 0, 2.5, 2); shulchan(w, -64, 0, -2.5); goldAltar(w, -60, 0, 0); const A = new World(); ark(A, -75, 0, 0); A.finish(); w.g.add(A.g); w.boxes.push([-75.75, -74.25, 0, 1.7, -1.25, 1.25]); w.cyl(M.clay, -72.6, 0, .8, -3.6, .2, .3, 12); w.rod(wood, [-73.4, .1, -4.6], [-73.4, 3, -4.75], .05); for (let i = 0; i < 6; i++) w.sph(M.wool, -73.4 + (i % 2 ? .1 : -.1), 1.9 + i * .18, -4.72, .07, 6);
   w.zones.push([-70, -50, 0, 10, -5, 5, 'mkodesh', -62.4, 3.6, 1], [-81, -70, 0, 10, -5, 5, 'mkk', -72, 6, 0]);
   // המחנה
   const tent = (x, z, s, m, r) => { const g = new T3.CylinderGeometry(.05, 1, 1, 4, 1); w.geo(m, g, x, s * .36, z, r + PI / 4, 0, 0, s, s * .72, s * .8); w.rod(wood, [x, 0, z], [x, s * .8, z], .06, 5); }, cloths = [M.goats, M.wool, M.brown, M.rams, M.goats];

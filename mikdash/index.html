@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>המקדש והמשכן</title>
-<link rel="icon" href="icon-48.png?v=2.5" sizes="48x48" type="image/png"><link rel="icon" href="icon-192.png?v=2.5" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon-180.png?v=2.5"><link rel="manifest" href="manifest.webmanifest?v=2.5"><meta name="theme-color" content="#0b2347">
+<link rel="icon" href="icon-48.png?v=2.6" sizes="48x48" type="image/png"><link rel="icon" href="icon-192.png?v=2.6" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon-180.png?v=2.6"><link rel="manifest" href="manifest.webmanifest?v=2.6"><meta name="theme-color" content="#0b2347">
 <meta name="claude:search" content="סיור תלת־ממדי בגוף ראשון בבית המקדש השני ובמשכן, בעברית. בוחרים מקדש או משכן, נכנסים לעזרות, להיכל ולקודש הקודשים, לוחצים על כל כלי לקבלת הסבר, מידות, מחלוקות ומקורות, וצופים בכהן המדגים את העבודה. יש גם משחק לילדים: מסעות במקדש, במשכן ובחגים, עם חידות, משימות, נקודות ותעודה להדפסה. 3D walkthrough of the Second Temple and the Tabernacle.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap">
@@ -90,7 +90,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 .gx{background:#fff3cf;border-inline-start:4px solid var(--gold);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:18px}
 .pz::before{content:"";display:inline-block;width:14px;height:17px;border:solid var(--tch);border-width:0 5px;vertical-align:middle}.pz[aria-pressed=true]::before{width:0;height:0;border-width:9px 16px 9px 0;border-color:#0000 var(--tch)}
 .kid{background:#e9f2e6;border-radius:8px;padding:7px 12px}
-#sheet.peek>*{display:none}#sheet.peek>header{display:flex}#sheet.peek>.tx,#sheet.peek>.dots{display:block}#sheet.peek>.nx{display:flex;margin-top:6px}#sheet.peek>.src:not(.lk){display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sheet.peek{padding:8px 14px 10px;max-height:38vh}#sheet.peek h2{font-size:20px;padding-top:4px}#sheet.peek .tx{font-size:16.5px;line-height:1.38}#sheet.peek .x{height:36px;min-height:0}#sheet.peek .nx button{padding:7px 14px;font-size:16px;min-height:44px}#sheet.peek.min>:not(header){display:none}#sheet [data-big]{margin-inline-start:auto;background:none;color:var(--tch);text-decoration:underline;flex:none}@media(min-width:760px){#sheet.peek{width:350px}}
+#sheet.peek>*{display:none}#sheet.peek>header{display:flex}#sheet.peek>.tx,#sheet.peek>.dots{display:block}#sheet.peek>.nx{display:flex;margin-top:6px}#sheet.peek>.src:not(.lk){display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sheet.peek{padding:8px 14px 10px;max-height:38vh}#sheet.peek h2{font-size:20px;padding-top:4px}#sheet.peek .tx{font-size:16.5px;line-height:1.38}#sheet.peek .x{height:36px;min-height:0}#sheet.peek .nx button{padding:7px 14px;font-size:16px;min-height:44px}#sheet.peek.min>:not(header){display:none!important}#sheet [data-big]{margin-inline-start:auto;background:none;color:var(--tch);text-decoration:underline;flex:none}@media(min-width:760px){#sheet.peek{width:350px}}
 .quo{margin:12px 0 6px;border:3px double #b8862b;border-radius:12px;background:#fffaf0;animation:quo 1.8s ease-out .5s 1}.quo summary{cursor:pointer;padding:10px 14px;font-weight:700;color:#7a5410}#sheet .quo blockquote{margin:0;padding:2px 16px 8px;background:none;border-radius:0;font-size:20px;line-height:1.65;color:#3b2a0a}#sheet .quo cite{padding:0 16px 12px}.quo cite a{color:#7a5410;font-weight:700}@keyframes quo{0%{box-shadow:0 0 0 0 #e7b94a00}45%{box-shadow:0 0 16px 4px #e7b94acc}100%{box-shadow:0 0 0 0 #e7b94a00}}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.cmp section{background:#eef3fb;border-radius:10px;padding:10px 12px}.cmp h3{margin:0 0 4px}.cmp [data-go]{background:var(--tch);color:#fff;border-radius:9px;padding:0 12px;font-weight:700;width:100%;margin-top:6px}.row [data-auto][aria-pressed=true]{background:var(--gold)}
 #unclean{display:none;position:fixed;z-index:6;top:calc(8px + env(safe-area-inset-top));left:8px;background:#0b234770;color:#fff;border-radius:10px;padding:0 13px;opacity:.6}.clean #unclean{display:block}.clean #hud{visibility:hidden}.clean #hud *{pointer-events:none}
@@ -110,7 +110,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 #garrow{width:58px;height:58px;filter:drop-shadow(0 2px 4px #0009)}
 #gside{position:absolute;right:10px;bottom:14px;display:grid;gap:6px}@media(min-width:760px){#gside{right:118px;grid-template-columns:1fr 1fr}}
 #gside button{pointer-events:auto;border-radius:12px;padding:0 15px;min-height:50px;font-weight:700;background:var(--gold);color:var(--deep)}#gside #gview{background:#0b2347d9;color:#fff}
-#gpress{position:absolute;left:50%;top:60%;transform:translateX(-50%);pointer-events:auto;background:var(--gold);color:var(--deep);border:3px solid #fff;border-radius:99px;font:700 23px "Frank Ruhl Libre",serif;padding:10px 26px;white-space:nowrap;animation:pls 1s ease-in-out infinite alternate}@keyframes pls{to{transform:translateX(-50%) scale(1.07)}}
 #cine{display:none}.cine #cine{display:block;position:fixed;inset:0 0 var(--cr);z-index:11;pointer-events:none;border:solid var(--deep);border-width:9vh 0;color:#fff}.cine #hud{visibility:hidden}
 #gtitle{position:absolute;bottom:-7vh;inset-inline:16px;text-align:center;font:900 clamp(28px,5vw,46px)/1.1 "Frank Ruhl Libre",serif;text-shadow:0 2px 10px #000,0 0 4px #000}
 #gskip{position:absolute;top:10px;inset-inline-end:12px;pointer-events:auto;background:#0b2347d9;border-radius:10px;padding:0 16px;font-weight:700}
@@ -149,25 +148,25 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
   <div id="tip"></div>
   <div id="ghud"><div class="top"><span id="gname2"></span><span id="gdots" role="img"></span><span class="p"><span id="gpts">0</span> נק׳</span></div>
     <div id="gnav"><svg id="garrow" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4 52 50 30 39 8 50Z" fill="#ffd77a" stroke="#ad1f2d" stroke-width="4" stroke-linejoin="round"/></svg><span id="gto"></span></div>
-    <div id="gside"><button id="grun" aria-pressed="false">לרוץ</button><button id="gview">לראות אותי</button><button id="gtake">קחו אותי לשם</button></div><button id="gpress" hidden>לפתוח את הקופסה</button><div id="gtoast" role="status" hidden></div></div>
+    <div id="gside"><button id="grun" aria-pressed="false">לרוץ</button><button id="gview">לראות אותי</button><button id="gtake">קחו אותי לשם</button></div><div id="gtoast" role="status" hidden></div></div>
 </div>
 <nav id="nav" aria-label="ניווט באתר" hidden><button id="nhome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg><span>בית</span></button><button id="nplaces"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21ZM12 7v5M9.500 9.500h5"/></svg><span>מקומות</span></button><button id="ndays"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span>כהן וחגים</span></button><button id="nworld"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>למשכן</span></button><button id="ngame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM9 8 8.500 3l3.500 2 3.500-2L15 8"/></svg><span>למשחק</span></button></nav>
 <div id="cine"><b id="gtitle"></b><button id="gskip" hidden>דילוג</button></div>
-<footer id="credit"><span>האתר נבנה על ידי <b>שלומי אלנקרי</b></span><span>גרסה <span dir="ltr" id="ver">V2.5</span></span></footer>
+<footer id="credit"><span>האתר נבנה על ידי <b>שלומי אלנקרי</b></span><span>גרסה <span dir="ltr" id="ver">V2.6</span></span></footer>
 <button id="unclean">להחזיר כפתורים</button>
 <div id="fade"></div>
 <div id="print"></div>
 <section id="sheet" hidden aria-live="polite"></section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-<script src="content.js?v=2.5"></script>
-<script src="quotes.js?v=2.5"></script>
-<script src="voice.js?v=2.5"></script>
-<script src="world.js?v=2.5"></script>
-<script src="journeys.js?v=2.5"></script>
-<script src="head.js?v=2.5"></script>
-<script src="figures.js?v=2.5"></script>
-<script src="game.js?v=2.5"></script>
-<script src="rooms.js?v=2.5"></script>
-<script src="app.js?v=2.5"></script>
+<script src="content.js?v=2.6"></script>
+<script src="quotes.js?v=2.6"></script>
+<script src="voice.js?v=2.6"></script>
+<script src="world.js?v=2.6"></script>
+<script src="journeys.js?v=2.6"></script>
+<script src="head.js?v=2.6"></script>
+<script src="figures.js?v=2.6"></script>
+<script src="game.js?v=2.6"></script>
+<script src="rooms.js?v=2.6"></script>
+<script src="app.js?v=2.6"></script>
 </body>
 </html>

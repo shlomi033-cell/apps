@@ -379,6 +379,9 @@ function buildTemple() {
   // שתי פרוכות: החיצונה פתוחה מדרום, הפנימית מצפון
   w.rod(gold, [-138, 46, -10], [-138, 46, 10], .15); w.drape(M.par, -138, -9.86, 1, 18.06, 6.1, 45.8, .9, [-138.6, 8.7, 4.6], [-130, 1.4, 6], [-142.4, -7.4, 6]); w.drape(M.par, -139.5, 9.86, -1, 18.06, 6.1, 45.8, .9, [-138.9, -8.7, 4.6], [-130, 1.4, 6], [-142.4, -7.4, 6]);
   w.box(stone, -151.5, -146.5, 6, 6.125, -2.5, 2.5); const A = new World(); ark(A, -149, 6.13, 0); A.finish(); w.ark = A.g; w.g.add(A.g); w.arkBox = [-149.75, -148.25, 6.13, 7.8, -1.25, 1.25]; w.boxes.push(w.arkBox);
+  // דלתות סגורות בלילה: שער ניקנור וההיכל, ונעילת השער המזרחי. ביום מוסתרות
+  const N = new World(), shut = [[142.4, 142.8, -10, 10, -5, 5], [2.3, 2.7, -2.5, 17.5, -5, 5], [-95.3, -94.9, 6, 26, -5, 5]]; for (const [m, x, y] of [[copper, 2.5, -2.5], [plate, -95.1, 6]]) for (const s of [-1, 1]) { N.box(m, x - .15, x + .15, y, y + 20, Math.min(s * .04, s * 5), Math.max(s * .04, s * 5)); for (let i = 0; i < 5; i++) N.box(gold, x - .22, x + .22, y + .8 + i * 3.9, y + 3.9 + i * 3.9, s * 2.5 - 1.8, s * 2.5 + 1.8); N.geo(gold, new T3.TorusGeometry(.5, .1, 8, 20), x + .32, y + 5.2, s * .9, 0, PI / 2); } N.finish(); N.g.visible = false; w.g.add(N.g);
+  const low = shut.map(b => [b[2], b[3]]); w.boxes.push(...shut); w.setNight = (f) => { N.g.visible = f; w.setGate(f ? 0 : 1); shut.forEach((b, i) => { b[2] = f ? low[i][0] : -99; b[3] = f ? low[i][1] : -99; }); };
   w.zones.push([-98, -76, 6, 99, -50, 50, 'ulam', -86, 24, 0], [-138.5, -98, 6, 46, -10, 10, 'heichal', -130, 9.6, 3], [-159, -138.5, 6, 46, -10, 10, 'kodesh', -143, 13, 2]);
   // לויים, כהנים ועם
   const fig = (x, y, z, r, p = 'down', h = '', rb = 0) => { const k = kohen('k', rb, { lo: 1 }); setPose(k, p, 1); if (h) setHold(k, h); k.position.set(x, y, z); k.rotation.y = r; w.bake(k); w.boxes.push([x - .3, x + .3, y, y + 3.2, z - .3, z + .3]); };
